@@ -18,7 +18,7 @@ final class ThemePickerViewController: AppDuoViewController, UIScrollViewDelegat
     private var previewGeneration = 0
     private var carouselMoving: Bool { pages.isDragging || pages.isDecelerating }
     private var activeCardIndex: Int {
-        cards.indices.max { cards[$0].frame.intersection(pages.bounds).width < cards[$1].frame.intersection(pages.bounds).width } ?? currentIndex
+        cards.indices.max { cards[$0].frame.intersection(pages.bounds).width < cards[$1].frame.intersection(pages.bounds).width } ?? currentIndex ?? 0
     }
     private let background=ThemeBackgroundView(), header=UIView(), stage=UIView()
     private let duoLayout = AppDuoSplitView()
@@ -36,7 +36,7 @@ final class ThemePickerViewController: AppDuoViewController, UIScrollViewDelegat
     private lazy var backButton=AppButton(title:CatalogText.ui("back"),icon:.back,kind:.icon) { [weak self] in
         guard let self,!saving else { return };router?.goBack()
     }
-    private var currentIndex: Int { AppTheme.pickerOrder.firstIndex(of:selectedTheme) ?? 0 }
+    private var currentIndex: Int? { AppTheme.pickerOrder.firstIndex(of:selectedTheme) }
     init(router: AppRouter,data: AppDataStore,initialSetup: Bool = false, preparedPreview: ThemePreviewView? = nil) {
         self.router=router;self.data=data;isInitialSetup=initialSetup
         if let preparedPreview, let theme = preparedPreview.appliedTheme, let index = AppTheme.pickerOrder.firstIndex(of:theme) { cards[index] = preparedPreview }
@@ -132,7 +132,7 @@ final class ThemePickerViewController: AppDuoViewController, UIScrollViewDelegat
     private func previewSettings(_ theme: AppTheme) -> AppSettings {
         var settings=draft
         settings.useSystemFontSize=false
-        let value=intensities[String(theme.rawValue)] ?? theme.defaultIntensity
+        let value=theme.clampedIntensity(intensities[String(theme.rawValue)] ?? theme.defaultIntensity)
         settings.theme=theme;settings.themeIntensity=value;settings.themeBaseColorHex=ThemeColor.hexString(baseColor)
         settings.accentColorHex=ThemeColor.hexString(ThemeColor.intensity(baseColor,theme.mappedIntensity(value)))
         return settings
@@ -193,6 +193,8 @@ final class ThemePickerViewController: AppDuoViewController, UIScrollViewDelegat
     }
     private func select(index: Int,scroll: Bool) {
         guard cards.indices.contains(index),!saving else { return }
+        // The first card is centered while the saved Neon theme is still active.
+        guard scroll || currentIndex != nil || index != 0 else { return }
         selectedTheme=AppTheme.pickerOrder[index]
         if scroll,cardWidth>0 {
             pages.setContentOffset(CGPoint(x:CGFloat(index)*(cardWidth+16)-pages.contentInset.left,y:0),animated:false)
@@ -268,7 +270,7 @@ final class ThemePickerViewController: AppDuoViewController, UIScrollViewDelegat
             pages.contentInset=UIEdgeInsets(top:0,left:inset,bottom:0,right:inset)
             pages.contentSize=CGSize(width:CGFloat(cards.count)*(cardWidth+16)-16,height:carouselHeight)
             for (index,card) in cards.enumerated() { card.setReferenceSize(view.bounds.size);card.frame=CGRect(x:CGFloat(index)*(cardWidth+16),y:4,width:cardWidth,height:cardHeight) }
-            pages.setContentOffset(CGPoint(x:CGFloat(currentIndex)*(cardWidth+16)-inset,y:0),animated:false)
+            pages.setContentOffset(CGPoint(x:CGFloat(currentIndex ?? 0)*(cardWidth+16)-inset,y:0),animated:false)
         }
         switches.isHidden = !showSwitches;toggle.isHidden=sideControls
         toggle.setImage(UIImage(systemName:expanded ? "chevron.up":"chevron.down"),for:.normal)

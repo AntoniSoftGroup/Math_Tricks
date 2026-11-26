@@ -104,6 +104,7 @@ nonisolated extension CloudProgress {
             }
         }
         result.hasGroups = local.hasGroups || remote.hasGroups; result.hasDetails = local.hasDetails || remote.hasDetails; result.hasExamples = local.hasExamples || remote.hasExamples
+        result.customTraining = try TrainingCloudContent.merge(local.customTraining,remote.customTraining,base:base?.stats["statisticsResetAt"] == localReset ? base?.customTraining : nil,localReset:localReset,remoteReset:remoteReset)
         try result.validate()
         return result
     }

@@ -17,6 +17,9 @@ final class ByHeartRowCell: AppListCell {
     override init(style: UITableViewCell.CellStyle, reuseIdentifier: String?) {
         super.init(style: style, reuseIdentifier: reuseIdentifier)
         backgroundColor = .clear; selectionStyle = .none
+        AppBidi.math(expression)
+        AppBidi.math(number)
+        AppBidi.math(interval)
         expression.axis = .horizontal; expression.alignment = .center
         expression.addArrangedSubview(number); expression.addArrangedSubview(interval)
         scorePanel.addSubview(scoreBackground); scorePanel.addSubview(score)
@@ -32,6 +35,7 @@ final class ByHeartRowCell: AppListCell {
         NSLayoutConstraint.activate([expression.centerYAnchor.constraint(equalTo:expressionHost.centerYAnchor),expression.topAnchor.constraint(greaterThanOrEqualTo:expressionHost.topAnchor),expression.bottomAnchor.constraint(lessThanOrEqualTo:expressionHost.bottomAnchor),
             expression.leadingAnchor.constraint(greaterThanOrEqualTo:expressionHost.leadingAnchor),expression.trailingAnchor.constraint(lessThanOrEqualTo:expressionHost.trailingAnchor)])
         row.addArrangedSubview(level); row.addArrangedSubview(expressionHost); row.addArrangedSubview(result)
+        row.setCustomSpacing(8, after: level)
         row.translatesAutoresizingMaskIntoConstraints = false; contentView.addSubview(row)
         for label in [level, number, interval, score] { label.numberOfLines = 1 }
         level.setContentHuggingPriority(.required, for: .horizontal)
@@ -45,13 +49,13 @@ final class ByHeartRowCell: AppListCell {
         iconWidth.priority = .init(999);iconHeight.priority = .init(999);NSLayoutConstraint.activate([iconWidth,iconHeight])
     }
     required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
-    func configure(level: String, number: Int, range: ClosedRange<Int>, score: String, icon: String?, highlight: Bool, settings: AppSettings) {
+    func configure(level: Int?, number: Int, range: ClosedRange<Int>, score: String, icon: String?, highlight: Bool, settings: AppSettings) {
         applyHighlight(settings: settings)
-        let palette = ThemePalette(settings: settings), isLevel = !level.isEmpty
+        let palette = ThemePalette(settings: settings), isLevel = level != nil
         for label in [self.level, self.number, interval, self.score] { label.apply(settings: settings); label.textColor = palette.accent }
         self.number.textColor = palette.text
-        self.level.text = level; self.level.isHidden = !isLevel
-        self.level.text = isLevel ? level + "  " : ""
+        let ordinal = level.map { AppBidi.ordinal($0, in: contentView) }
+        self.level.attributedText = ordinal; self.level.isHidden = !isLevel
         self.number.text = (number < 10 && !isLevel ? "\u{00a0}" : "") + "\(number) × "
         interval.text = isLevel ? String(format: "[%2d..%2d]", range.lowerBound, range.upperBound) : "[2..99]"
         interval.font = UIFont.monospacedSystemFont(ofSize: interval.font.pointSize, weight: .regular)
@@ -76,6 +80,6 @@ final class ByHeartRowCell: AppListCell {
         } else { scoreSize = [scorePanel.widthAnchor.constraint(equalToConstant: self.score.intrinsicContentSize.width), scorePanel.heightAnchor.constraint(equalToConstant: self.score.intrinsicContentSize.height)] }
         NSLayoutConstraint.activate(scoreSize)
         contentView.backgroundColor = highlight ? palette.accent.withAlphaComponent(0.33) : .clear
-        accessibilityLabel = [level, "\(number) × \(interval.text ?? "")", score].filter { !$0.isEmpty }.joined(separator: " ")
+        accessibilityLabel = [ordinal?.string ?? "", "\(number) × \(interval.text ?? "")", score].filter { !$0.isEmpty }.joined(separator: " ")
     }
 }

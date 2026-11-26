@@ -1,6 +1,6 @@
 "all" = "Todos";
 "another_example" = "Outro exemplo";
-"apply_theme" = "Apply theme";
+"apply_theme" = "Aplicar estilo";
 "archive_description" = "Salve ou restaure o progresso, os ajustes e o histórico deste app usando Arquivos.";
 "archive_export" = "Salvar backup em arquivo";
 "archive_final_confirm" = "Primeiro será criado um backup local. Continuar?";
@@ -158,8 +158,8 @@
 "rule_steps_coming_soon_short" = "Em breve: solução passo a passo";
 "solution_insert_answer" = "Inserir resposta: %1$s";
 "solve_step_separately_fmt" = "Resolver\nseparadamente:\n%s";
-"steps_height_decrease" = "Decrease hint panel height";
-"steps_height_increase" = "Increase hint panel height";
+"steps_height_decrease" = "Diminuir a altura do painel de dicas";
+"steps_height_increase" = "Aumentar a altura do painel de dicas";
 
 "solution_solve_all_btn" = "Resolver tudo: %d";
 "solution_next_step_btn" = "Próximo passo: %d";
@@ -170,6 +170,7 @@
 "cloud.accountChanged" = "A conta do Apple / Google mudou. Cada conta tem seu próprio progresso.";
 "cloud.accountHelp" = "Vincule o Google para acessar este progresso no Android. O progresso local está disponível offline.";
 "cloud.appleLinked" = "Apple já vinculado";
+"cloud.automaticSaveHelp" = "Com a sincronização ativa, seu progresso é salvo automaticamente na nuvem quando você está conectado à sua conta e à internet.";
 "cloud.capacityTitle" = "Salvar backup em arquivo";
 "cloud.capacityWarning" = "O backup na nuvem está quase cheio. Salve um backup em arquivo. A sincronização continua enquanto os dados couberem.";
 "cloud.changed" = "O progresso mudou durante a sincronização. Tente novamente.";
@@ -179,6 +180,7 @@
 "cloud.coins" = "Moedas";
 "cloud.comparisonHelp" = "A escolha mantém o saldo de moedas junto com seus desbloqueios. Recordes, níveis e gráficos são combinados. O total resolvido usa o maior valor. O progresso diário considera a data; uma sequência vencida pode ser zerada após a restauração.";
 "cloud.conflict" = "Os saldos de moedas estão em conflito. Escolha qual progresso manter.";
+"cloud.conflictPaused" = "Sincronização em pausa";
 "cloud.connecting" = "Conectando ao Apple / Google…";
 "cloud.deleteAccount" = "Excluir conta na nuvem";
 "cloud.deleteConfirm" = "Excluir esta conta e seu progresso na nuvem? Você precisará confirmar o login. O progresso neste dispositivo será mantido.";
@@ -201,6 +203,7 @@
 "cloud.guest" = "Conta na nuvem: não conectada";
 "cloud.invalid" = "O backup não passou na validação. O progresso local foi mantido.";
 "cloud.later" = "Mais tarde";
+"cloud.dontShowAgain" = "Não mostrar novamente";
 "cloud.linkApple" = "Vincular Apple";
 "cloud.linkConfirm" = "Vincular Apple e Google a uma única conta? As informações de login, incluindo endereços de e-mail, serão associadas ao mesmo progresso.";
 "cloud.linkGoogle" = "Vincular Google";
@@ -209,10 +212,24 @@
 "cloud.linkedElsewhere" = "Este método de login pertence a outra conta. O progresso dela não foi alterado.";
 "cloud.local" = "No telefone";
 "cloud.localOnlyDetails" = "A nuvem guarda detalhes dos níveis 1–10 e resumos até ao nível 100. As outras estatísticas ficam neste dispositivo. Se o limite de tamanho for excedido, a cópia na nuvem deixa de ser atualizada. Guarde uma cópia completa num ficheiro.";
+"cloud.manualRestoreHelp" = "“%1$@” substitui o progresso neste dispositivo pelo backup na nuvem. Use essa opção para recuperar o progresso salvo, por exemplo, depois de reinstalar o aplicativo.";
+"cloud.manualSaveHelp" = "“%1$@” inicia um salvamento manual quando você quer enviar seu progresso mais recente à nuvem imediatamente.";
 "cloud.maxLevel" = "Nível mais alto desbloqueado";
 "cloud.missing" = "Esta conta ainda não tem backup na nuvem";
+"cloud.missingKnownBackup" = "O backup anterior não foi encontrado. O envio automático está pausado.";
 "cloud.paused" = "Sincronização automática pausada até guardar ou restaurar da nuvem.";
+"cloud.progressHelp" = "Problema com o progresso";
+"cloud.progressHelpConnection" = "Verifique a ligação à Internet e tente novamente.";
+"cloud.progressHelpBackup" = "Verifique se tem sessão iniciada na conta certa na nuvem. Antes de restaurar, guarde uma cópia do progresso atual num ficheiro.";
 "cloud.pending" = "Alterações locais aguardando sincronização";
+"cloud.progressHelpCreate" = "Se esta for a conta certa, escolha “%1$@” para criar um backup na nuvem. Se já havia um backup, entre na conta usada anteriormente.";
+"cloud.progressHelpCustom" = "As fórmulas ou os jogos de treino personalizados deste dispositivo são diferentes dos que estão na nuvem. Compare as duas listas e escolha qual conjunto manter.";
+"cloud.progressHelpExport" = "Salve um backup em arquivo para manter uma cópia completa do seu progresso.";
+"cloud.progressHelpFilePaused" = "Um arquivo de backup substituiu o progresso neste dispositivo.";
+"cloud.progressHelpRecover" = "Confira qual conta da nuvem você está usando. Se o backup continuar indisponível, salve o progresso deste dispositivo em um arquivo ou restaure um backup de arquivo confiável.";
+"cloud.progressHelpResetPaused" = "O progresso foi redefinido apenas neste dispositivo.";
+"cloud.progressHelpResume" = "Para retomar a sincronização automática, escolha “%1$@” ou “%2$@” no progresso na nuvem. Antes de restaurar, salve uma cópia do progresso deste dispositivo em um arquivo.";
+"cloud.progressHelpWallet" = "O saldo de moedas ou os truques desbloqueados com moedas são diferentes neste dispositivo e na nuvem. Compare as duas versões e escolha qual saldo e quais desbloqueios manter.";
 "cloud.providerLinked" = "%@ já vinculado";
 "cloud.remote" = "Na nuvem";
 "cloud.reset" = "Repor todo o progresso";
@@ -253,3 +270,10 @@
 "pro.verification_error" = "Não foi possível verificar a tua compra. Tenta restaurar as compras.";
 "pro.error" = "Não foi possível concluir o pedido. Verifica a ligação à Internet e tenta novamente.";
 "pro.not_found" = "Não foi encontrada nenhuma compra da versão completa para esta conta Apple.";
+
+"quick_hint" = "Dica rápida";
+"solution_step_by_step" = "Esquema passo a passo";
+"accessibility_zoom_in" = "Ampliar";
+"accessibility_zoom_out" = "Reduzir";
+"accessibility_toggle_keyboard" = "Mostrar ou ocultar o teclado";
+"cloud.resolve" = "Escolher progresso";

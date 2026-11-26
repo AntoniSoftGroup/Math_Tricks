@@ -1,6 +1,6 @@
 "all" = "Tutti";
 "another_example" = "Altro esempio";
-"apply_theme" = "Apply theme";
+"apply_theme" = "Applica stile";
 "archive_description" = "Salva o ripristina progressi, impostazioni e cronologia dell’app tramite File.";
 "archive_export" = "Salva backup in un file";
 "archive_final_confirm" = "Prima verrà creata una copia locale. Continuare?";
@@ -158,8 +158,8 @@
 "rule_steps_coming_soon_short" = "Prossimamente: soluzione passo dopo passo";
 "solution_insert_answer" = "Inserisci la risposta: %1$s";
 "solve_step_separately_fmt" = "Risolvi\nseparatamente:\n%s";
-"steps_height_decrease" = "Decrease hint panel height";
-"steps_height_increase" = "Increase hint panel height";
+"steps_height_decrease" = "Riduci l’altezza del pannello dei suggerimenti";
+"steps_height_increase" = "Aumenta l’altezza del pannello dei suggerimenti";
 
 "solution_solve_all_btn" = "Risolvi tutto: %d";
 "solution_next_step_btn" = "Passo successivo: %d";
@@ -170,6 +170,7 @@
 "cloud.accountChanged" = "L’account Apple / Google è cambiato. Ogni account ha progressi separati.";
 "cloud.accountHelp" = "Collega Google per accedere a questi progressi su Android. I progressi locali sono disponibili offline.";
 "cloud.appleLinked" = "Apple già collegato";
+"cloud.automaticSaveHelp" = "Con la sincronizzazione attiva, i tuoi progressi vengono salvati automaticamente nel cloud quando hai eseguito l’accesso e sei connesso a Internet.";
 "cloud.capacityTitle" = "Salva backup in un file";
 "cloud.capacityWarning" = "Il backup cloud è quasi pieno. Salva un backup in un file. La sincronizzazione continua finché i dati rientrano nel limite.";
 "cloud.changed" = "I progressi sono cambiati durante la sincronizzazione. Riprova.";
@@ -179,6 +180,7 @@
 "cloud.coins" = "Monete";
 "cloud.comparisonHelp" = "La scelta conserva il saldo delle monete insieme ai relativi sblocchi. Record, livelli e grafici vengono uniti. Il totale risolto usa il valore maggiore. I progressi giornalieri tengono conto della data; una serie scaduta può azzerarsi dopo il ripristino.";
 "cloud.conflict" = "I saldi delle monete sono in conflitto. Scegli quali progressi conservare.";
+"cloud.conflictPaused" = "Sincronizzazione in pausa";
 "cloud.connecting" = "Connessione a Apple / Google…";
 "cloud.deleteAccount" = "Elimina account cloud";
 "cloud.deleteConfirm" = "Eliminare questo account e i suoi progressi nel cloud? Dovrai confermare l’accesso. I progressi su questo dispositivo verranno conservati.";
@@ -201,6 +203,7 @@
 "cloud.guest" = "Account cloud: accesso non effettuato";
 "cloud.invalid" = "Il backup non ha superato la verifica. I progressi locali sono stati conservati.";
 "cloud.later" = "Più tardi";
+"cloud.dontShowAgain" = "Non mostrare più";
 "cloud.linkApple" = "Collega Apple";
 "cloud.linkConfirm" = "Collegare Apple e Google a un unico account? Le informazioni di accesso, inclusi gli indirizzi email, verranno associate agli stessi progressi.";
 "cloud.linkGoogle" = "Collega Google";
@@ -209,10 +212,24 @@
 "cloud.linkedElsewhere" = "Questo metodo di accesso appartiene a un altro account. I suoi progressi non sono stati modificati.";
 "cloud.local" = "Sul telefono";
 "cloud.localOnlyDetails" = "Il cloud conserva i dettagli dei livelli 1–10 e i riepiloghi fino al livello 100. Le altre statistiche restano su questo dispositivo. Se si supera il limite di spazio, la copia cloud non viene più aggiornata. Salva una copia completa in un file.";
+"cloud.manualRestoreHelp" = "«%1$@» sostituisce i progressi di questo dispositivo con la copia nel cloud. Usalo per recuperare i progressi salvati, per esempio dopo aver reinstallato l’app.";
+"cloud.manualSaveHelp" = "«%1$@» avvia un salvataggio manuale quando vuoi inviare subito al cloud i tuoi progressi più recenti.";
 "cloud.maxLevel" = "Livello più alto sbloccato";
 "cloud.missing" = "Questo account non ha ancora un backup nel cloud";
+"cloud.missingKnownBackup" = "Il backup precedente non è disponibile. Il caricamento automatico è sospeso.";
 "cloud.paused" = "Sincronizzazione automatica sospesa fino al salvataggio o ripristino dal cloud.";
+"cloud.progressHelp" = "Problema con i progressi";
+"cloud.progressHelpConnection" = "Controlla la connessione a Internet e riprova.";
+"cloud.progressHelpBackup" = "Verifica di aver effettuato l’accesso all’account cloud corretto. Prima di ripristinare, salva una copia dei progressi attuali in un file.";
 "cloud.pending" = "Modifiche locali in attesa di sincronizzazione";
+"cloud.progressHelpCreate" = "Se è l’account corretto, scegli «%1$@» per creare un backup nel cloud. Se avevi già un backup, accedi all’account che usavi prima.";
+"cloud.progressHelpCustom" = "Le formule o i giochi di allenamento personalizzati su questo dispositivo differiscono da quelli nel cloud. Confronta i due elenchi e scegli quale mantenere.";
+"cloud.progressHelpExport" = "Salva un backup su file per conservare una copia completa dei tuoi progressi.";
+"cloud.progressHelpFilePaused" = "Un file di backup ha sostituito i progressi su questo dispositivo.";
+"cloud.progressHelpRecover" = "Controlla quale account cloud stai utilizzando. Se il backup continua a non essere disponibile, salva i progressi del dispositivo in un file oppure ripristina un backup affidabile da file.";
+"cloud.progressHelpResetPaused" = "I progressi sono stati azzerati solo su questo dispositivo.";
+"cloud.progressHelpResume" = "Per riprendere la sincronizzazione automatica, scegli «%1$@» o «%2$@» nella sezione dei progressi nel cloud. Prima di ripristinare, salva in un file una copia dei progressi di questo dispositivo.";
+"cloud.progressHelpWallet" = "Il saldo delle monete o i trucchi sbloccati con le monete differiscono tra questo dispositivo e il cloud. Confronta le due versioni e scegli il saldo e gli sblocchi da conservare.";
 "cloud.providerLinked" = "%@ già collegato";
 "cloud.remote" = "Nel cloud";
 "cloud.reset" = "Azzera tutti i progressi";
@@ -253,3 +270,10 @@
 "pro.verification_error" = "Impossibile verificare l’acquisto. Prova a ripristinare gli acquisti.";
 "pro.error" = "Impossibile completare la richiesta. Controlla la connessione Internet e riprova.";
 "pro.not_found" = "Non è stato trovato alcun acquisto della versione completa per questo Apple Account.";
+
+"quick_hint" = "Suggerimento rapido";
+"solution_step_by_step" = "Schema passo dopo passo";
+"accessibility_zoom_in" = "Ingrandisci";
+"accessibility_zoom_out" = "Riduci";
+"accessibility_toggle_keyboard" = "Mostra o nascondi la tastiera";
+"cloud.resolve" = "Scegli i progressi";

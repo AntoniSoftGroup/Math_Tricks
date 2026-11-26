@@ -5,7 +5,8 @@ import UIKit
 final class AppAgeAssurance {
     static let shared = AppAgeAssurance()
     static let changed = Notification.Name("AppAgeAssuranceChanged")
-    private(set) var isReady = false
+    private var ageCheckFinished = false
+    var isReady: Bool { AppStoreRegion.isMainlandChina || ageCheckFinished }
     private(set) var requiresSystemAge = false
     private var checking = false
     private var startedAt: TimeInterval?
@@ -15,7 +16,7 @@ final class AppAgeAssurance {
     private let backgroundTimeout: UInt64 = 10_000_000_000
 
     func needsManualAge(settings: AppSettings) -> Bool {
-        isReady && !requiresSystemAge && settings.onboarding?.hasAgeChoice != true
+        AppStoreRegion.allowsServices && isReady && !requiresSystemAge && settings.onboarding?.hasAgeChoice != true
     }
 
     func canContinue(settings: AppSettings) -> Bool {
@@ -23,7 +24,7 @@ final class AppAgeAssurance {
     }
 
     func start(from presenter: UIViewController, data: AppDataStore) {
-        guard !isReady, !checking, let settings = data.snapshot?.settings else { return }
+        guard AppStoreRegion.allowsServices, !isReady, !checking, let settings = data.snapshot?.settings else { return }
         if settings.onboarding?.hasAgeChoice == true {
             finish(systemAgeRequired: false)
             return
@@ -95,8 +96,8 @@ final class AppAgeAssurance {
     }
 
     func retry() {
-        guard !checking else { return }
-        isReady = false
+        guard AppStoreRegion.allowsServices, !checking else { return }
+        ageCheckFinished = false
         NotificationCenter.default.post(name: Self.changed, object: self)
     }
 
@@ -110,7 +111,7 @@ final class AppAgeAssurance {
         startedAt = nil
         checking = false
         requiresSystemAge = systemAgeRequired
-        isReady = true
+        ageCheckFinished = true
         NotificationCenter.default.post(name: Self.changed, object: self)
     }
 

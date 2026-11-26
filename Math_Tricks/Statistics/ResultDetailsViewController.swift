@@ -25,6 +25,11 @@ final class ResultDetailsViewController: AppDuoViewController {
         let backdrop=UIControl();backdrop.frame=view.bounds;backdrop.autoresizingMask=[.flexibleWidth,.flexibleHeight]
         backdrop.addAction(UIAction { [weak self] _ in self?.dismiss(animated:false) },for:.touchUpInside);view.addSubview(backdrop)
         ResultUI.card(card,settings: settings,radius: 20);card.backgroundColor=ThemePalette(settings:settings).dialogBackground; card.translatesAutoresizingMaskIntoConstraints = false; view.addSubview(card)
+        if settings.theme == .aurora {
+            let surface = ThemeSurfaceView(.dialog)
+            surface.apply(settings: settings)
+            ResultUI.pin(surface, in: card)
+        }
         ResultUI.pin(column,in: card,insets: UIEdgeInsets(top: 20,left: 20,bottom: 16,right: 20))
         let title = ResultUI.label(sheetTitle,size: 20,settings: settings,color: palette.primary); column.addArrangedSubview(title)
         column.addArrangedSubview(scroll)

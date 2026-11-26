@@ -61,9 +61,6 @@ final class GameModesViewController:ThemedViewController,UITextFieldDelegate {
         let toolbar=UIToolbar();toolbar.sizeToFit()
         toolbar.items=[.init(systemItem:.flexibleSpace),.init(barButtonSystemItem:.done,target:self,action:#selector(endEditing))]
         levelField.inputAccessoryView=toolbar;numberRow.addSubview(levelField)
-        let leaderboard=button(MainText.text("leaderboard"),icon:.leaderboard,kind:.iconSurface){[weak self] in self?.router?.show(.difficultyLeaderboard)}
-        leaderboard.setContentInsets(UIEdgeInsets(top:8,left:4,bottom:8,right:4));numberRow.addSubview(leaderboard)
-        leaderboard.isHidden=selected
         let preferred=levelField.widthAnchor.constraint(equalToConstant:134);preferred.priority = .defaultHigh
         let height=numberRow.heightAnchor.constraint(equalToConstant:44);numberHeight=height
         selector.setContentHuggingPriority(.defaultHigh,for:.vertical)
@@ -72,11 +69,18 @@ final class GameModesViewController:ThemedViewController,UITextFieldDelegate {
             levelField.topAnchor.constraint(equalTo:numberRow.topAnchor),levelField.bottomAnchor.constraint(equalTo:numberRow.bottomAnchor),preferred,
             height,
             fieldSurface.leadingAnchor.constraint(equalTo:levelField.leadingAnchor),fieldSurface.trailingAnchor.constraint(equalTo:levelField.trailingAnchor),
-            fieldSurface.topAnchor.constraint(equalTo:levelField.topAnchor),fieldSurface.bottomAnchor.constraint(equalTo:levelField.bottomAnchor),
-            leaderboard.leadingAnchor.constraint(equalTo:levelField.trailingAnchor,constant:4),leaderboard.centerYAnchor.constraint(equalTo:numberRow.centerYAnchor),
-            leaderboard.widthAnchor.constraint(equalToConstant:48)
+            fieldSurface.topAnchor.constraint(equalTo:levelField.topAnchor),fieldSurface.bottomAnchor.constraint(equalTo:levelField.bottomAnchor)
         ])
-        if !selected {leaderboard.trailingAnchor.constraint(lessThanOrEqualTo:numberRow.trailingAnchor).isActive=true}
+        if !selected, AppStoreRegion.allowsServices {
+            let leaderboard=button(MainText.text("leaderboard"),icon:.leaderboard,kind:.iconSurface){[weak self] in self?.router?.show(.difficultyLeaderboard)}
+            leaderboard.setContentInsets(UIEdgeInsets(top:8,left:4,bottom:8,right:4));numberRow.addSubview(leaderboard)
+            NSLayoutConstraint.activate([
+                leaderboard.leadingAnchor.constraint(equalTo:levelField.trailingAnchor,constant:4),
+                leaderboard.centerYAnchor.constraint(equalTo:numberRow.centerYAnchor),
+                leaderboard.widthAnchor.constraint(equalToConstant:48),
+                leaderboard.trailingAnchor.constraint(lessThanOrEqualTo:numberRow.trailingAnchor)
+            ])
+        }
         column.addArrangedSubview(down)
         modesScroll.alwaysBounceVertical=false
         modesStack.axis = .vertical;modesStack.alignment = .fill;modesStack.translatesAutoresizingMaskIntoConstraints=false
@@ -96,16 +100,21 @@ final class GameModesViewController:ThemedViewController,UITextFieldDelegate {
             play.label.role = .gameMode
             play.accessibilityIdentifier="mode.\(mode.rawValue)";playButtons.append(play)
             play.label.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
-            let graph=button(MainText.text("graph"),icon:.graph,kind:.iconSurface){[weak self] in guard let self else{return};router?.show(.gameGraph(mode,selected:selected))}
-            let board=button(MainText.text("leaderboard"),icon:.leaderboard,kind:.iconSurface){[weak self] in guard let self else{return};router?.show(.gameLeaderboard(mode,selected:selected))}
-            for item in [graph,board] {
-                item.widthAnchor.constraint(equalToConstant:48).isActive=true
-                item.setContentInsets(UIEdgeInsets(top:8,left:4,bottom:8,right:4));item.isHidden=selected
+            var controls: [AppButton] = []
+            if !selected {
+                controls.append(button(MainText.text("graph"),icon:.graph,kind:.iconSurface){[weak self] in self?.router?.show(.gameGraph(mode,selected:false))})
+                if AppStoreRegion.allowsServices {
+                    controls.append(button(MainText.text("leaderboard"),icon:.leaderboard,kind:.iconSurface){[weak self] in self?.router?.show(.gameLeaderboard(mode,selected:false))})
+                }
             }
-            let actions=UIStackView(arrangedSubviews:[play,graph,board]);actions.axis = .horizontal;actions.alignment = .center
+            for item in controls {
+                item.widthAnchor.constraint(equalToConstant:48).isActive=true
+                item.setContentInsets(UIEdgeInsets(top:8,left:4,bottom:8,right:4))
+            }
+            let actions=UIStackView(arrangedSubviews:[play]+controls);actions.axis = .horizontal;actions.alignment = .center
             card.addArrangedSubview(actions)
             let width=play.widthAnchor.constraint(equalToConstant:230);width.priority = .defaultHigh;width.isActive=true;playWidths.append(width)
-            play.widthAnchor.constraint(lessThanOrEqualTo:card.widthAnchor,constant:selected ? 0 : -96).isActive=true
+            play.widthAnchor.constraint(lessThanOrEqualTo:card.widthAnchor,constant: -48 * CGFloat(controls.count)).isActive=true
             let record=label("—",role:.detail);record.textAlignment = .center;recordLabels[mode]=record
             let reset=button(MainText.text("reset_score"),kind:.plain){[weak self] in self?.resetRecord(mode)}
             resetButtons.append(reset)
@@ -209,9 +218,7 @@ final class GameModesViewController:ThemedViewController,UITextFieldDelegate {
                 if !AppConstants.unlockAllLevels {
                     try await data.setCurrentLevel(Int64(requestedLevel),selected:selected)
                 }
-                let pool: [Int]
-                if selected { pool = try await data.catalogProgress().filter { $0.selected && $0.unlocked }.map(\.id) }
-                else { pool = TrickCatalog.shared.tricks.filter { AppPurchases.shared.hasFullVersion || AppConstants.unlockAllLevels || $0.initiallyUnlocked }.map(\.id) }
+                let pool = try await data.gameTrickIDs(selected: selected)
                 guard !pool.isEmpty else { throw ProgressError.invalidValue }
                 router?.show(.game(GameConfiguration(mode: mode, difficulty: requestedLevel, trickIDs: pool, selectedTricks: selected)))
             } catch { showError(error) }

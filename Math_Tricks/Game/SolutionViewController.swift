@@ -40,6 +40,10 @@ final class SolutionViewController: ThemedViewController {
     private let diagramPanel = UIView(), listPanel = UIView()
     private let diagramScroll = AppScrollView(), stepsScroll = AppScrollView()
     private let diagrams = UIStackView(), rows = UIStackView(), heightControls = UIStackView(), crumbs = UIStackView()
+    private var quickHintMode = UserDefaults.standard.bool(forKey: "solution.quickHintMode")
+    private var quickHintControl: AppCaptionIconButton!
+    private var quickHintOverview: SolutionQuickHintOverview!
+    private let diagramSurface = ThemeSurfaceView(.card)
     private let scheme = SolutionSchemeView()
     private let nestingArrows = SchemeNestingArrows()
     private let schemeScrollPosition = SchemeScrollPosition()
@@ -93,10 +97,12 @@ final class SolutionViewController: ThemedViewController {
             self?.router?.show(.multiplicationTable)
         }
         multiplicationTable.label.text = CatalogText.ui("solution_multiplication_table")
-        let schemeTools = UIStackView(arrangedSubviews: [multiplicationTable, method])
+        quickHintControl = AppCaptionIconButton(imageName: "ic_hint_vector", iconSize: 24, captionSize: 9, bold: true, padding: 2) { [weak self] in self?.setQuickHintMode(true) }
+        quickHintControl.label.text = CatalogText.ui("quick_hint")
+        let schemeTools = UIStackView(arrangedSubviews: [quickHintControl, multiplicationTable, method])
         self.schemeTools = schemeTools
         schemeTools.axis = .vertical; schemeTools.alignment = .center; schemeTools.translatesAutoresizingMaskIntoConstraints = false
-        for control in [multiplicationTable!,method!] {
+        for control in [quickHintControl!,multiplicationTable!,method!] {
             control.widthAnchor.constraint(equalToConstant:60).isActive = true
             control.label.preferredMaxLayoutWidth = 56
         }
@@ -111,9 +117,16 @@ final class SolutionViewController: ThemedViewController {
         NSLayoutConstraint.activate([crumbSurface.topAnchor.constraint(equalTo:crumbs.topAnchor),crumbSurface.bottomAnchor.constraint(equalTo:crumbs.bottomAnchor),crumbSurface.leadingAnchor.constraint(equalTo:crumbs.leadingAnchor),crumbSurface.trailingAnchor.constraint(equalTo:crumbs.trailingAnchor),crumbs.widthAnchor.constraint(greaterThanOrEqualTo:crumbScroll.frameLayoutGuide.widthAnchor)])
 
         workspace.axis = .vertical; workspace.spacing = 5
-        leftPanel.axis = .vertical; leftPanel.spacing = 4; rightPanel.axis = .vertical; rightPanel.spacing = 4
+        leftPanel.axis = .vertical; leftPanel.spacing = 0; rightPanel.axis = .vertical; rightPanel.spacing = 4
         rightPanel.setContentHuggingPriority(.defaultHigh,for:.vertical)
         leftPanel.addArrangedSubview(diagramPanel); rightPanel.addArrangedSubview(listPanel)
+        // One frame contains the hint above the diagram in both workspace orientations.
+        diagramSurface.translatesAutoresizingMaskIntoConstraints = false
+        leftPanel.insertSubview(diagramSurface, at: 0)
+        NSLayoutConstraint.activate([
+            diagramSurface.topAnchor.constraint(equalTo: leftPanel.topAnchor), diagramSurface.bottomAnchor.constraint(equalTo: leftPanel.bottomAnchor),
+            diagramSurface.leadingAnchor.constraint(equalTo: leftPanel.leadingAnchor), diagramSurface.trailingAnchor.constraint(equalTo: leftPanel.trailingAnchor)
+        ])
         workspace.addArrangedSubview(leftPanel); workspace.addArrangedSubview(rightPanel); column.addArrangedSubview(workspace)
         diagramPanel.translatesAutoresizingMaskIntoConstraints = false; listPanel.translatesAutoresizingMaskIntoConstraints = false
         listWidth = rightPanel.widthAnchor.constraint(equalTo:workspace.widthAnchor,multiplier:0.5)
@@ -139,7 +152,7 @@ final class SolutionViewController: ThemedViewController {
         for (direction,icon) in [(1,AppIcon.zoomIn),(-1,AppIcon.zoomOut)] {
             let control = button("",icon:icon,kind:.icon) { [weak self] in self?.changeZoom(direction) }
             control.setContentInsets(UIEdgeInsets(top:6,left:6,bottom:6,right:6),minimumHeight:36)
-            control.accessibilityLabel = direction > 0 ? "Zoom In" : "Zoom Out"
+            control.accessibilityLabel = CatalogText.ui(direction > 0 ? "accessibility_zoom_in" : "accessibility_zoom_out")
             NSLayoutConstraint.activate([control.widthAnchor.constraint(equalToConstant:36),control.heightAnchor.constraint(equalToConstant:36)])
             zoomButtons.addArrangedSubview(control)
         }
@@ -148,7 +161,7 @@ final class SolutionViewController: ThemedViewController {
         back.setContentInsets(UIEdgeInsets(top:8,left:8,bottom:8,right:8),minimumHeight:AppMetrics.headerHeight)
         back.accessibilityIdentifier = "solution.back"
         controlsHeader.addSubview(back)
-        backLeading = back.leftAnchor.constraint(equalTo:controlsHeader.unobscuredLayoutGuide.leftAnchor)
+        backLeading = back.leadingAnchor.constraint(equalTo:controlsHeader.unobscuredLayoutGuide.leadingAnchor)
         backDefaultLeading = back.leadingAnchor.constraint(equalTo:body.leadingAnchor)
         NSLayoutConstraint.activate([
             back.centerYAnchor.constraint(equalTo:controlsHeader.unobscuredLayoutGuide.centerYAnchor),backDefaultLeading,
@@ -205,7 +218,18 @@ final class SolutionViewController: ThemedViewController {
         rightPanel.addArrangedSubview(actions)
         keyboard.axis = .vertical; keyboard.distribution = .fillEqually; rightPanel.addArrangedSubview(keyboard)
         keyboardHeight = keyboard.heightAnchor.constraint(equalToConstant:smallKeyboard ? 72 : 192); keyboardHeight.priority = .defaultHigh; keyboardHeight.isActive = true
+        quickHintOverview = SolutionQuickHintOverview(back: { [weak self] in self?.router?.goBack() }, stepByStep: { [weak self] in self?.setQuickHintMode(false) })
+        body.addSubview(quickHintOverview)
+        NSLayoutConstraint.activate([
+            quickHintOverview.topAnchor.constraint(equalTo: body.topAnchor), quickHintOverview.bottomAnchor.constraint(equalTo: body.bottomAnchor),
+            quickHintOverview.leadingAnchor.constraint(equalTo: body.leadingAnchor, constant: 5), quickHintOverview.trailingAnchor.constraint(equalTo: body.trailingAnchor, constant: -5)
+        ])
+        quickHintOverview.alignBack(to: body.leadingAnchor)
         rebuildKeyboard(); generate()
+    }
+    private func setQuickHintMode(_ enabled: Bool) {
+        quickHintMode = enabled; UserDefaults.standard.set(enabled, forKey: "solution.quickHintMode")
+        view.endEditing(true); render()
     }
     private func generate() {
         do { steps = try SolutionStep.generate(example,variant:variant); index = 0; reached = 0; input = ""; prepareStep() }
@@ -258,7 +282,8 @@ final class SolutionViewController: ThemedViewController {
                 guard let self else { return }; AppFeedback.shared.haptic(.step); smallKeyboard.toggle(); UserDefaults.standard.set(smallKeyboard,forKey:"solution.numpadSmall"); rebuildKeyboard(); render()
             }
             toggle.setContentInsets(UIEdgeInsets(top:0,left:2,bottom:0,right:2),minimumHeight:20); keyButtons.append(toggle)
-            toggle.accessibilityLabel = "Toggle Keyboard"
+            toggle.accessibilityLabel = CatalogText.ui("accessibility_toggle_keyboard")
+            toggle.accessibilityIdentifier = "solution.keyboardToggle"
             let row = UIStackView(arrangedSubviews:[toggle,key(".")]); row.distribution = .fillEqually; return row
         }
         let values = smallKeyboard ? [["1","2","3","4","5","6"],["toggle","7","8","9","0","⌫"]] : [["1","2","3"],["4","5","6"],["7","8","9"],["toggle","0","⌫"]]
@@ -342,6 +367,7 @@ final class SolutionViewController: ThemedViewController {
     }
     override func viewDidLayoutSubviews() {
         super.viewDidLayoutSubviews()
+        if quickHintMode { return }
         workspace.synchronizeArrangement()
         let wide = workspace.isHorizontal ?? (view.bounds.width > view.bounds.height)
         if landscape != wide {
@@ -435,6 +461,7 @@ final class SolutionViewController: ThemedViewController {
         let toolColor = palette.theme.isAnimated ? UIColor.white : palette.theme.isDark ? ThemeColor.rgb(0xB0B0B0) : ThemeColor.rgb(0x333333)
         back.apply(settings: appearanceSettings, tint: toolColor)
         multiplicationTable.apply(color: toolColor, iconColor: palette.theme.isDark ? .white : toolColor)
+        quickHintControl.apply(color: toolColor, iconColor: palette.theme.isDark ? .white : toolColor)
         method.apply(color:toolColor)
         workspace.isHidden = !valid; keyboard.isHidden = !valid
         column.viewWithTag(11)?.isHidden = !valid
@@ -448,6 +475,7 @@ final class SolutionViewController: ThemedViewController {
         listPanel.clipsToBounds = true
         themedButtons.removeAll { button in temporaryButtons.contains(where:{$0 === button}) }; temporaryButtons.removeAll()
         crumbSurface.apply(settings:appearanceSettings)
+        diagramSurface.apply(settings:appearanceSettings)
         let barFont = AppTypography.font(.scheme,settings:appearanceSettings,traits:traitCollection)
         crumbHeight?.constant = max(48,ceil(barFont.lineHeight * 18 / 20) + 8)
         clear(rows); clear(diagrams); clear(crumbs); stepRows.removeAll(); frozenSchemes.removeAll()
@@ -501,7 +529,10 @@ final class SolutionViewController: ThemedViewController {
         continueButton.label.text = format(parents.isEmpty && !preview ? "solution_continue_game" : "solution_insert_answer",String(example.answer))
         share.isHidden = !fullySolved && !preview; finished.isHidden = continueButton.isHidden && share.isHidden
         finished.axis = traitCollection.preferredContentSizeCategory.isAccessibilityCategory ? .vertical : .horizontal
-        for control in keyButtons { control.isEnabled = valid && !intro && !stepFinal || control.accessibilityLabel == "Toggle Keyboard" }
+        for control in keyButtons { control.isEnabled = valid && !intro && !stepFinal || control.accessibilityIdentifier == "solution.keyboardToggle" }
+        column.isHidden = quickHintMode
+        quickHintOverview.isHidden = !quickHintMode
+        if quickHintMode { quickHintOverview.configure(example: example, steps: steps, settings: appearanceSettings) }
         dirtyScheme = true; view.setNeedsLayout()
     }
 }

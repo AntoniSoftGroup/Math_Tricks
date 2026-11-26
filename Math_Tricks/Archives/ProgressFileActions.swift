@@ -85,7 +85,7 @@ extension CloudViewController: UIDocumentPickerDelegate {
     }
 
     private func offerFileImport(_ archive: ProgressArchive) {
-        let formatter = DateFormatter(); formatter.dateStyle = .medium; formatter.timeStyle = .short
+        let formatter = DateFormatter(); formatter.locale = AppNumberNotation.locale; formatter.dateStyle = .medium; formatter.timeStyle = .short
         let message = pendingFileIsNative ? CatalogText.ui("archive_replace_warning") : CloudText.text("fileRestoreConfirm")
         let details = message + "\n\n" + formatter.string(from:archive.exportedAt)
             + "\n" + CloudText.text("coins") + ": \(archive.state.coins)\n" + CloudText.text("solved") + ": \(archive.state.totalSolved)"

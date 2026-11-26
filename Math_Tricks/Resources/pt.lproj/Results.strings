@@ -193,7 +193,7 @@
 "theme_font_sans_serif_light" = "sans-serif-light";
 "theme_font_sans_serif_medium" = "sans-serif-medium";
 "theme_font_size_current" = "Tamanho atual da letra: %1$lld%%";
-"theme_picker_apply" = "Apply theme";
+"theme_picker_apply" = "Aplicar estilo";
 "theme_picker_back" = "Back";
 "theme_picker_color" = "Accent color";
 "theme_picker_intensity" = "Intensidade da cor";

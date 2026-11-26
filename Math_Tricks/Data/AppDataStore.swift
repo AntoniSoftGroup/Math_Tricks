@@ -14,6 +14,7 @@ final class AppDataStore: ObservableObject {
     private init() {
         launchSettings = UserDefaults.standard.data(forKey:"launchSettings")
             .flatMap { try? JSONDecoder().decode(AppSettings.self,from:$0) } ?? AppSettings()
+        launchSettings.rescaleSavedTimelyIntensity()
         purchasesObservation = NotificationCenter.default.publisher(for: AppPurchases.changed)
             .sink { [weak self] _ in
                 guard let self, let snapshot = self.snapshot else { return }
@@ -28,14 +29,22 @@ final class AppDataStore: ObservableObject {
         if let loading { pending = loading }
         else {
             pending = (UUID(), Task {
+                async let storefront: Void = AppStoreRegion.resolve()
                 let legacy = try await LegacyProgressSession.shared.prepare()
-                return try await repository.open(legacy: legacy)
+                let progress = try await repository.open(legacy: legacy)
+                await storefront
+                if AppStoreRegion.isMainlandChina, progress.settings.onboarding?.phase == .age {
+                    return try await repository.updateSettings(.skipAgeStep)
+                }
+                return progress
             })
             loading = pending
         }
         defer { if loading?.id == pending.id { loading = nil } }
         let value = try await pending.task.value
+        try TrainingStore.shared.switchOwner(try await repository.cloudOwner())
         publish(value)
+        try await TrainingStore.shared.flushPending(using:self)
         return snapshot ?? value
     }
 
@@ -59,8 +68,15 @@ final class AppDataStore: ObservableObject {
     func apply(_ operation: ProgressOperation) async throws {
         publish(try await repository.apply(operation))
     }
+    func applyCustomAnswer(id: String, expectedGeneration: String?, owner: String) async throws {
+        publish(try await repository.applyCustomAnswer(id:id,expectedGeneration:expectedGeneration,owner:owner))
+    }
     func catalogProgress() async throws -> [TrickProgress] {
         try await repository.catalogProgress().map(applyingFullVersion)
+    }
+    func gameTrickIDs(selected: Bool) async throws -> [Int] {
+        guard selected else { return TrickCatalog.shared.standardGameTrickIDs }
+        return try await catalogProgress().filter { $0.selected && $0.unlocked }.map(\.id)
     }
     func trainingCatalogProgress() async throws -> TrainingCatalogProgress {
         let progress = try await repository.trainingCatalogProgress()
@@ -91,27 +107,49 @@ final class AppDataStore: ObservableObject {
         try await repository.historicalGraphs()
     }
 
-    func exportProgressArchive(android:Bool=false) async throws -> Data { try await repository.exportProgressArchive(android:android) }
+    func exportProgressArchive(android:Bool=false) async throws -> Data {
+        try await TrainingStore.shared.flushPending(using:self)
+        let custom = try TrainingStore.shared.snapshot()
+        var archive = try ProgressArchive.decode(try await repository.exportProgressArchive())
+        archive.customTraining = custom
+        return try android ? archive.androidEncoded() : archive.encoded()
+    }
     func previewProgressArchive(_ bytes:Data) async throws -> ProgressArchive { try await repository.previewProgressArchive(bytes) }
     func cloudOwner() async throws -> String { try await repository.cloudOwner() }
-    func setCloudOwner(_ uid: String) async throws { publish(try await repository.setCloudOwner(uid)) }
+    func setCloudOwner(_ uid: String) async throws {
+        try TrainingStore.shared.switchOwner(uid)
+        publish(try await repository.setCloudOwner(uid))
+    }
     func importProgressArchive(_ archive:ProgressArchive,expectedRevision:Int64,cloudOwner:String?=nil) async throws {
+        try archive.customTraining?.validate()
         let next = try await repository.importProgressArchive(archive,expectedRevision:expectedRevision,cloudOwner:cloudOwner)
-        if cloudOwner == nil { CloudSync.shared.localProgressReplaced() }
+        if let cloudOwner { try TrainingStore.shared.switchOwner(cloudOwner) }
+        if let custom = archive.customTraining { try TrainingStore.shared.apply(custom,owner:cloudOwner,reset:next.statisticsResetAt ?? 0,discardPending:true) }
+        UserDefaults.standard.removeObject(forKey:TrainingRun.storageKey)
+        if cloudOwner == nil { CloudSync.shared.localProgressReplaced(.fileRestore) }
         publish(next)
         AppGameCenter.shared.synchronize()
     }
     @discardableResult
     func mergeCloudProgress(_ progress: CloudProgress, expectedRevision: Int64, cloudOwner: String) async throws -> ProgressState {
+        let customGeneration = TrainingStore.shared.generation
         let next = try await repository.mergeCloudProgress(progress,expectedRevision:expectedRevision,cloudOwner:cloudOwner)
+        guard customGeneration == TrainingStore.shared.generation else { publish(next); throw CloudError.changed }
+        if let custom = progress.customTraining { try TrainingStore.shared.apply(custom,owner:cloudOwner,reset:progress.stats["statisticsResetAt"] ?? 0) }
         publish(next)
         AppGameCenter.shared.synchronize()
         return next
     }
-    func clearPracticeStatistics() async throws { publish(try await repository.clearPracticeStatistics()) }
+    func clearPracticeStatistics() async throws {
+        try await TrainingStore.shared.flushPending(using:self)
+        let next = try await repository.clearPracticeStatistics()
+        try TrainingStore.shared.clearStatistics(at:next.statisticsResetAt ?? Int64(Date().timeIntervalSince1970*1000))
+        publish(next)
+    }
     func resetLocalProgress() async throws {
         let next = try await repository.resetLocalProgress()
-        CloudSync.shared.localProgressReplaced()
+        try TrainingStore.shared.clearStatistics(at:next.statisticsResetAt ?? Int64(Date().timeIntervalSince1970*1000))
+        CloudSync.shared.localProgressReplaced(.progressReset)
         publish(next)
     }
     func resetGameRecord(_ mode: GameMode, selected: Bool) async throws { publish(try await repository.resetGameRecord(mode, selected: selected)) }
@@ -124,7 +162,13 @@ final class AppDataStore: ObservableObject {
     func resumableMultiplayerSession() async throws -> MultiplayerSession? { try await repository.resumableMultiplayerSession() }
     func saveGameSession(_ session: GameSession) async throws { try await repository.saveGameSession(session) }
     func resumableGameSession() async throws -> GameSession? { try await repository.resumableGameSession() }
-    func practiceStatistics() async throws -> PracticeStatistics { try await repository.practiceStatistics() }
+    func practiceStatistics() async throws -> PracticeStatistics {
+        var value = try await repository.practiceStatistics()
+        let custom = try TrainingStore.shared.snapshot()
+        value.imported += try custom.practiceRecords()
+        value.importedDetails += try custom.practiceRecords(includeDetails:true)
+        return value
+    }
     func gameSessions() async throws -> [GameSession] { try await repository.gameSessions() }
 
     private func publish(_ value: ProgressState) {

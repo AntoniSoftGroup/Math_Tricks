@@ -80,8 +80,16 @@ final class RuleViewController: ThemedViewController, UIScrollViewDelegate, UITe
     private var dividerButtons: [AppButton] = []
     private var repeatTimer: Timer?
     private var repeatCount = 0
+    private var lifecycleObservers: [NSObjectProtocol] = []
+    private var lastRuleHTML: String?
+    private var lastRuleFont: UIFont?
+    private var lastRuleColor: UIColor?
     private var landscape: Bool?
     private var supported = true
+    func isReadyForTimelyCategoryColor(after frameTime: CFTimeInterval) -> Bool {
+        guard supported, !steps.isEmpty, !schemePanel.isHidden else { return true }
+        return !needsSchemeLayout && frameTime >= scheme.arrowAnimationEndTime
+    }
     init(trick: CatalogTrick, router: AppRouter, data: AppDataStore) {
         self.trick = trick
         let defaults = RuleOperandDefaults.values[trick.id] ?? [35,31,1,999]
@@ -90,6 +98,22 @@ final class RuleViewController: ThemedViewController, UIScrollViewDelegate, UITe
         catalogCategoryID = trick.groupID
     }
     required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
+    isolated deinit {
+        repeatTimer?.invalidate()
+        lifecycleObservers.forEach(NotificationCenter.default.removeObserver)
+    }
+    override func viewDidLoad() {
+        super.viewDidLoad()
+        let center = NotificationCenter.default
+        for name in [UIApplication.willResignActiveNotification,
+                     UIApplication.didEnterBackgroundNotification,
+                     UIScene.willDeactivateNotification,
+                     UIScene.didEnterBackgroundNotification] {
+            lifecycleObservers.append(center.addObserver(forName: name, object: nil, queue: .main) { [weak self] _ in
+                MainActor.assumeIsolated { self?.stopRepeat() }
+            })
+        }
+    }
     override func buildContent() {
         workspace.onArrangementChange = { [weak self] in
             self?.landscape = nil
@@ -102,6 +126,8 @@ final class RuleViewController: ThemedViewController, UIScrollViewDelegate, UITe
         body.addSubview(column)
         NSLayoutConstraint.activate([column.topAnchor.constraint(equalTo: body.topAnchor), column.bottomAnchor.constraint(equalTo: body.bottomAnchor), column.leadingAnchor.constraint(equalTo: body.leadingAnchor, constant: 5), column.trailingAnchor.constraint(equalTo: body.trailingAnchor, constant: -5)])
         operandBar.translatesAutoresizingMaskIntoConstraints = false
+        AppBidi.math(operandBar)
+        for label in [range, prefix, sign, suffix] { AppBidi.math(label) }
         barHeight = operandBar.heightAnchor.constraint(equalToConstant:48); barHeight?.isActive = true
         operandBar.layer.cornerRadius = 12; operandBar.layer.borderWidth = 1.5
         operandBar.clipsToBounds = true
@@ -287,14 +313,18 @@ final class RuleViewController: ThemedViewController, UIScrollViewDelegate, UITe
         let row = UIStackView(); row.axis = .horizontal; row.alignment = .center
         let height = row.heightAnchor.constraint(equalToConstant:32); height.priority = .init(999); height.isActive = true
         operandRowHeights.append(height)
-        for direction in [-1, 1] {
-            let control = button("", icon: direction < 0 ? .previous : .next, kind: .icon) {}
+        for side in [-1, 1] {
+            let control = button("", icon: side < 0 ? .previous : .next, kind: .icon) {}
             control.setContentInsets(.zero,minimumHeight:32)
             if !second { firstArrows.append(control) } else { secondArrows.append(control) }
             control.widthAnchor.constraint(equalToConstant: 32).isActive = true
-            control.addAction(UIAction { [weak self] _ in self?.startRepeat(second: second, direction: direction) }, for: .touchDown)
+            control.addAction(UIAction { [weak self] _ in
+                guard let self else { return }
+                let direction = view.effectiveUserInterfaceLayoutDirection == .rightToLeft ? -side : side
+                startRepeat(second: second, direction: direction)
+            }, for: .touchDown)
             control.addAction(UIAction { [weak self] _ in self?.stopRepeat() }, for: [.touchUpInside, .touchUpOutside, .touchCancel, .touchDragExit])
-            if direction == 1 { row.addArrangedSubview(field) }
+            if side == 1 { row.addArrangedSubview(field) }
             row.addArrangedSubview(control)
         }
         return row
@@ -305,10 +335,17 @@ final class RuleViewController: ThemedViewController, UIScrollViewDelegate, UITe
         scheduleRepeat(second: second, direction: direction, initial: true)
     }
     private func scheduleRepeat(second: Bool, direction: Int, initial: Bool = false) {
-        let delay: Double = initial ? 0.5 : repeatCount > 50 ? 0.01 : repeatCount > 30 ? 0.02 : repeatCount > 15 ? 0.04 : repeatCount > 5 ? 0.08 : 0.15
+        let delay: Double = initial ? 0.5 : repeatCount > 50 ? 0.04 : repeatCount > 30 ? 0.05 : repeatCount > 15 ? 0.07 : repeatCount > 5 ? 0.10 : 0.15
         repeatTimer = Timer.scheduledTimer(withTimeInterval: delay, repeats: false) { [weak self] _ in
             MainActor.assumeIsolated {
-                guard let self else { return }; self.repeatCount += 1; self.changeOperand(second: second, direction: direction); self.scheduleRepeat(second: second, direction: direction)
+                guard let self, self.view.window != nil,
+                      UIApplication.shared.applicationState == .active else {
+                    self?.stopRepeat()
+                    return
+                }
+                self.repeatCount += 1
+                self.changeOperand(second: second, direction: direction)
+                if self.repeatTimer != nil { self.scheduleRepeat(second: second, direction: direction) }
             }
         }
     }
@@ -317,6 +354,10 @@ final class RuleViewController: ThemedViewController, UIScrollViewDelegate, UITe
     private func changeOperand(second: Bool, direction: Int) {
         guard let state = operandState else { return }
         let changed = state.changing(second: second, direction: direction)
+        guard changed.first != first || changed.second != self.second else {
+            stopRepeat()
+            return
+        }
         first = changed.first; self.second = changed.second
         AppFeedback.shared.play(.keypress); regenerate(reset: false)
     }
@@ -540,7 +581,16 @@ final class RuleViewController: ThemedViewController, UIScrollViewDelegate, UITe
         notice.isHidden = supported
         let expanded = UserDefaults.standard.object(forKey: "is_rule_steps_coming_soon_expanded") as? Bool ?? true
         notice.label.text = CatalogText.ui(expanded ? "rule_steps_coming_soon" : "rule_steps_coming_soon_short") + (expanded ? " ▴" : " ▾")
-        textView.attributedText = AndroidRichText.attributed(CatalogText.text(trick.ruleKey) == "-1" ? "" : CatalogText.text(trick.ruleKey), font: AppTypography.font(.body, settings: appearanceSettings, traits: traitCollection), color: palette.text)
+        if !supported {
+            let ruleHTML = CatalogText.text(trick.ruleKey) == "-1" ? "" : CatalogText.text(trick.ruleKey)
+            let ruleFont = AppTypography.font(.body, settings: appearanceSettings, traits: traitCollection)
+            if lastRuleHTML != ruleHTML || lastRuleFont != ruleFont || lastRuleColor != palette.text {
+                lastRuleHTML = ruleHTML
+                lastRuleFont = ruleFont
+                lastRuleColor = palette.text
+                textView.attributedText = AndroidRichText.attributed(ruleHTML, font: ruleFont, color: palette.text)
+            }
+        }
         crumbScroll.isHidden = !supported || parents.isEmpty
         crumbSurface.apply(settings:appearanceSettings)
         workspace.isHidden = !supported

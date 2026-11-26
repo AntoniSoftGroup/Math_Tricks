@@ -143,6 +143,12 @@ final class AppButton: UIControl {
         if !hidden { NSLayoutConstraint.activate(iconWidths) }
     }
 
+    func setSelectionOutline(_ color: UIColor?, cornerRadius: CGFloat) {
+        layer.borderColor = color?.cgColor
+        layer.borderWidth = color == nil ? 0 : 1
+        layer.cornerRadius = cornerRadius
+    }
+
     func setIconScale(_ scale: CGFloat) { iconView.transform = CGAffineTransform(scaleX: scale, y: scale) }
 
     func setIcon(_ icon:AppIcon) {
@@ -200,7 +206,16 @@ final class AppButton: UIControl {
 
     private func updateState() {
         let palette = ThemePalette(settings: settings)
-        background.apply(settings: settings, pressed: isHighlighted, enabled: isEnabled)
+        let isBackButton = icon == .back || icon == .backward
+        let highlightsBackSurface = isBackButton && kind == .icon
+        background.apply(settings: settings, pressed: isHighlighted && !highlightsBackSurface, enabled: isEnabled)
+        if highlightsBackSurface && isHighlighted && isEnabled {
+            let feedbackColor = icon == .back ? palette.headerText : palette.text
+            background.layer.cornerRadius = 12
+            background.backgroundColor = feedbackColor.withAlphaComponent(0.24)
+        } else {
+            background.backgroundColor = .clear
+        }
         label.textColor = textTint ?? palette.text
         func image(_ item:AppIcon?)->UIImage? {
             guard let item else{return nil}
@@ -222,6 +237,7 @@ final class AppButton: UIControl {
             return item.image?.withTintColor(iconTint ?? palette.accent,renderingMode:.alwaysOriginal)
         }
         iconView.image=image(icon);trailingIconView.image=image(trailingIcon)
+        iconView.alpha = isBackButton && isHighlighted ? 0.75 : 1
         label.layer.shadowColor = palette.theme == .neon ? palette.selected.withAlphaComponent(65/255).cgColor : nil
         label.layer.shadowRadius = palette.theme == .neon ? 2 : 0
         label.layer.shadowOpacity = palette.theme == .neon ? 1 : 0

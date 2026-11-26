@@ -11,7 +11,7 @@ base=values(RES/'values')
 keys=[k for k in base if k.startswith(('results_','statistics_','example_statistics_','theme_picker_','theme_preview_','theme_settings_','theme_font_')) or k in ['change_game_color','change_system_color','font_size_system','option_font_size']]
 for target in sorted(OUT.glob('*.lproj')):
  locale=target.stem
- folder={'en':'values','he':'values-iw','zh-Hans':'values-zh-rCN','zh-Hant':'values-zh-rTW'}.get(locale,'values-'+locale)
+ folder={'en':'values','fil':'values-b+fil','he':'values-iw','zh-Hans':'values-zh-rCN','zh-Hant':'values-zh-rTW'}.get(locale,'values-'+locale)
  translations={**base,**values(RES/folder)}
  rows=[]
  for key in sorted(keys):

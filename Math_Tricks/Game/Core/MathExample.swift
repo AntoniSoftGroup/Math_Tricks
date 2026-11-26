@@ -26,7 +26,7 @@ nonisolated struct MathExample: Codable, Sendable, Equatable {
 nonisolated struct GameConfiguration: Codable, Sendable, Equatable {
     let mode: GameMode
     let difficulty: Int
-    let trickIDs: [Int]
+    var trickIDs: [Int]
     var selectedTricks = false
     var exampleCount = 10
     var multiplicationNumber: Int?

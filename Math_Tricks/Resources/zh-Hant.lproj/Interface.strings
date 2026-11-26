@@ -1,6 +1,6 @@
 "all" = "全部";
 "another_example" = "其他例題";
-"apply_theme" = "Apply theme";
+"apply_theme" = "套用佈景主題";
 "archive_description" = "透過「檔案」儲存或回復此 App 的進度、設定和練習紀錄。";
 "archive_export" = "將備份儲存為檔案";
 "archive_final_confirm" = "將先建立本機備份。是否繼續？";
@@ -158,8 +158,8 @@
 "rule_steps_coming_soon_short" = "即將推出：逐步解法";
 "solution_insert_answer" = "插入答案：%1$s";
 "solve_step_separately_fmt" = "單獨\n計算：\n%s";
-"steps_height_decrease" = "Decrease hint panel height";
-"steps_height_increase" = "Increase hint panel height";
+"steps_height_decrease" = "降低提示面板高度";
+"steps_height_increase" = "增加提示面板高度";
 
 "solution_solve_all_btn" = "全部解出：%d";
 "solution_next_step_btn" = "下一步：%d";
@@ -170,6 +170,7 @@
 "cloud.accountChanged" = "Apple / Google 帳戶已變更。每個帳戶的進度分開儲存。";
 "cloud.accountHelp" = "連結 Google 後即可在 Android 上使用此進度。本機進度支援離線使用。";
 "cloud.appleLinked" = "Apple 已連結";
+"cloud.automaticSaveHelp" = "同步處於啟用狀態時，只要登入帳號並連上網路，進度就會自動儲存至雲端。";
 "cloud.capacityTitle" = "將備份儲存為檔案";
 "cloud.capacityWarning" = "雲端備份即將達到容量上限。建議儲存檔案備份。資料仍能容納時，雲端同步會繼續。";
 "cloud.changed" = "同步期間進度有所變更，請重試。";
@@ -179,6 +180,7 @@
 "cloud.coins" = "金幣";
 "cloud.comparisonHelp" = "選擇會同時保留金幣餘額及用金幣解鎖的內容。紀錄、關卡和圖表會合併。總解題數採用較大值。每日進度會考慮日期，已中斷的連續天數可能在還原後重設。";
 "cloud.conflict" = "金幣餘額衝突，請選擇要保留的進度。";
+"cloud.conflictPaused" = "同步已暫停";
 "cloud.connecting" = "正在連線至 Apple / Google…";
 "cloud.deleteAccount" = "刪除雲端帳號";
 "cloud.deleteConfirm" = "刪除此帳號及其雲端進度？需要再次確認登入。本機上的進度將保留。";
@@ -201,6 +203,7 @@
 "cloud.guest" = "雲端帳戶：未登入";
 "cloud.invalid" = "備份驗證失敗，本機進度已保留。";
 "cloud.later" = "稍後";
+"cloud.dontShowAgain" = "不再顯示";
 "cloud.linkApple" = "連結 Apple";
 "cloud.linkConfirm" = "將 Apple 和 Google 連結至同一帳號？其登入資訊（包括電子郵件地址）將與同一進度連結。";
 "cloud.linkGoogle" = "連結 Google";
@@ -209,10 +212,24 @@
 "cloud.linkedElsewhere" = "此登入方式已連結其他帳號，該帳號的進度未被變更。";
 "cloud.local" = "手機上";
 "cloud.localOnlyDetails" = "雲端儲存第1–10關的詳細統計及第100關以內的彙總。其他統計保留在此裝置上。超出容量限制後，雲端副本將停止更新。請將完整備份儲存為檔案。";
+"cloud.manualRestoreHelp" = "「%1$@」會以雲端備份取代本機進度。需要找回已儲存的進度時可以使用，例如重新安裝應用程式後。";
+"cloud.manualSaveHelp" = "想立即將最新進度上傳至雲端時，選擇「%1$@」即可開始手動儲存。";
 "cloud.maxLevel" = "已解鎖的最高關卡";
 "cloud.missing" = "此帳戶尚無雲端備份";
+"cloud.missingKnownBackup" = "找不到先前的雲端備份，已暫停自動上傳。";
 "cloud.paused" = "自動同步已暫停，直到手動儲存或還原雲端進度。";
+"cloud.progressHelp" = "進度發生問題";
+"cloud.progressHelpConnection" = "請檢查網路連線，然後重試。";
+"cloud.progressHelpBackup" = "請確認已登入正確的雲端帳號。還原前，請將目前進度的副本儲存為檔案。";
 "cloud.pending" = "本機變更正在等待同步";
+"cloud.progressHelpCreate" = "如果帳號正確，請選擇「%1$@」建立雲端備份。如果之前已有備份，請登入當時使用的帳號。";
+"cloud.progressHelpCustom" = "本機的自訂公式或訓練遊戲與雲端不同。請比較兩份清單，選擇要保留的一組。";
+"cloud.progressHelpExport" = "請將備份儲存至檔案，以保留完整的進度副本。";
+"cloud.progressHelpFilePaused" = "備份檔案已取代此裝置的進度，雲端備份已保留。";
+"cloud.progressHelpRecover" = "請確認目前使用的雲端帳號。如果該帳號的備份仍無法使用，請將本機進度儲存至檔案，或從可信的備份檔案還原。";
+"cloud.progressHelpResetPaused" = "僅重設此裝置的進度。";
+"cloud.progressHelpResume" = "若要恢復自動同步，請在雲端進度中選擇「%1$@」或「%2$@」。還原前，請先將本機進度備份到檔案。";
+"cloud.progressHelpWallet" = "本機與雲端的金幣餘額或用金幣解鎖的技巧不同。請比較兩個版本，選擇要保留的餘額與已解鎖的技巧。";
 "cloud.providerLinked" = "%@ 已連結";
 "cloud.remote" = "雲端";
 "cloud.reset" = "重設所有進度";
@@ -253,3 +270,10 @@
 "pro.verification_error" = "無法驗證購買，請嘗試回復購買項目。";
 "pro.error" = "無法完成要求，請檢查網路連線後再試。";
 "pro.not_found" = "找不到此 Apple 帳號購買完整版的記錄。";
+
+"quick_hint" = "簡短提示";
+"solution_step_by_step" = "分步解題圖";
+"accessibility_zoom_in" = "放大";
+"accessibility_zoom_out" = "縮小";
+"accessibility_toggle_keyboard" = "顯示或隱藏鍵盤";
+"cloud.resolve" = "選擇進度";

@@ -84,7 +84,7 @@ final class TricksViewController: ThemedViewController, UITableViewDataSource, U
         titleRow.setContentHuggingPriority(.defaultLow,for:.horizontal)
         header.replaceTitle(with: titleRow)
         total.text = "—/\(TrickCatalog.shared.tricks.count * TrickCatalog.shared.levelCount)"
-        total.numberOfLines = 1; total.textAlignment = .right
+        total.numberOfLines = 1; total.textAlignment = AppBidi.trailingAlignment(in: view)
         total.adjustsFontSizeToFitWidth = true; total.minimumScaleFactor = 0.65
         total.setContentHuggingPriority(.required, for: .horizontal)
         total.setContentCompressionResistancePriority(.required, for: .horizontal)
@@ -102,7 +102,7 @@ final class TricksViewController: ThemedViewController, UITableViewDataSource, U
         let accessory = AppDuoStackView(); accessory.axis = .horizontal; accessory.alignment = .center; accessory.spacing = 4
         accessory.isLayoutMarginsRelativeArrangement = true
         accessory.directionalLayoutMargins = NSDirectionalEdgeInsets(top: 2, leading: 4, bottom: 2, trailing: 8)
-        if !selectionOnly {
+        if !selectionOnly, AppStoreRegion.allowsServices {
             let leaderboard = button(MainText.text("leaderboard"), icon: .leaderboard, kind: .icon) { [weak self] in self?.router?.show(.trainingLeaderboard) }
             leaderboard.setContentInsets(UIEdgeInsets(top: 8, left: 5, bottom: 8, right: 5))
             leaderboard.widthAnchor.constraint(equalToConstant: 40).isActive = true
@@ -249,7 +249,10 @@ final class TricksViewController: ThemedViewController, UITableViewDataSource, U
             guard let value = progress[trick.id], !bulkUpdating, !busy.contains(trick.id) else { return }
             if value.unlocked {
                 if selectionOnly { toggle(trick.id, selected: !value.selected) }
-                else { catalogCategoryID = trick.groupID; router?.show(.rule(trick.id)) }
+                else {
+                    if !keepsTimelyListColor { catalogCategoryID = trick.groupID }
+                    router?.show(.rule(trick.id))
+                }
             } else { offerUnlock(trick) }
         }
     }
@@ -261,6 +264,9 @@ final class TricksViewController: ThemedViewController, UITableViewDataSource, U
     }
     private var defersScrollAppearance: Bool {
         !ThemeMotion.supported && ThemePalette(settings: settings).theme.isAnimated
+    }
+    private var keepsTimelyListColor: Bool {
+        ThemePalette(settings: settings).theme == .aurora
     }
     func scrollViewDidEndDragging(_ scrollView: UIScrollView, willDecelerate decelerate: Bool) {
         if !decelerate { updateAppearanceAfterScrolling() }
@@ -276,6 +282,7 @@ final class TricksViewController: ThemedViewController, UITableViewDataSource, U
         updateCategoryFromScroll()
     }
     private func updateCategoryFromScroll() {
+        guard !keepsTimelyListColor else { return }
         guard let first = table.indexPathsForVisibleRows?.min(), rows.indices.contains(first.row) else { return }
         catalogCategoryID = rows[first.row].groupID
     }

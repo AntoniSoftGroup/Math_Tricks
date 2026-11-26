@@ -66,6 +66,7 @@ final class AppGameCenter: NSObject, GKGameCenterControllerDelegate {
     private var receiptKey: String { "gameCenter.submitted.v1.\(accountID ?? "")" }
 
     private func start(presenter: UIViewController,data: AppDataStore) {
+        guard AppStoreRegion.allowsServices else { return }
         root = presenter.view.window?.rootViewController ?? presenter
         self.data = data
         guard !started else { presentAuthenticationIfNeeded(); return }
@@ -80,7 +81,7 @@ final class AppGameCenter: NSObject, GKGameCenterControllerDelegate {
     }
 
     func show(_ destination: GameCenterDestination,from presenter: UIViewController,data: AppDataStore) {
-        guard !showingLeaderboard, pendingDestination == nil else { return }
+        guard AppStoreRegion.allowsServices, !showingLeaderboard, pendingDestination == nil else { return }
         requestPresenter = presenter
         pendingDestination = destination
         start(presenter:presenter,data:data)
@@ -152,7 +153,8 @@ final class AppGameCenter: NSObject, GKGameCenterControllerDelegate {
 
     /// Called after a finished session, a menu return, an import, and authentication.
     func synchronize() {
-        guard started,GKLocalPlayer.local.isAuthenticated,let data,let snapshot = data.snapshot else { return }
+        guard AppStoreRegion.allowsServices, started, GKLocalPlayer.local.isAuthenticated,
+              let data, let snapshot = data.snapshot else { return }
         updateAccount()
         guard syncTask == nil else { syncAgain = true; return }
         let account = accountID

@@ -2,6 +2,7 @@ import UIKit
 
 /// Explicit measurements keep the result summary out of UITableView's self-sizing cycle.
 final class GameResultSummaryView: UIView {
+    var onContentChange: (() -> Void)?
     private let points = UIView()
     private var pointItems: [(view:UIView,height:CGFloat?,gap:CGFloat)] = []
     private var sections: [UIView] = []
@@ -19,6 +20,13 @@ final class GameResultSummaryView: UIView {
         }
         func add(_ view: UIView,height: CGFloat? = nil,gap: CGFloat = 8) {
             points.addSubview(view);pointItems.append((view,height,gap))
+        }
+        if model.key == nil, [.single, .minute].contains(session.configuration.mode),
+           session.remainingTime <= 0, session.attempts.last?.outcome == .unfinished {
+            let hint = CollapsibleTrickHintView(preference: "timer_result_expanded")
+            hint.configure(example: session.example, settings: settings)
+            hint.onToggle = { [weak self] in self?.setNeedsLayout(); self?.onContentChange?() }
+            add(hint, gap: 0)
         }
         if let key = model.key {
             let title = TrickCatalog.shared.trick(key.id).map { AndroidRichText.plain(CatalogText.text($0.nameKey)) } ?? ""

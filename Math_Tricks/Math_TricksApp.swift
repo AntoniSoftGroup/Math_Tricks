@@ -13,9 +13,13 @@ struct Math_TricksApp: App {
     var body: some Scene {
         WindowGroup {
             ContentView()
-                .onOpenURL {
-                    AppAnalytics.shared.configure()
-                    GIDSignIn.sharedInstance.handle($0)
+                .onOpenURL { url in
+                    Task { @MainActor in
+                        await AppStoreRegion.resolve()
+                        guard AppStoreRegion.allowsServices else { return }
+                        AppAnalytics.shared.configure()
+                        GIDSignIn.sharedInstance.handle(url)
+                    }
                 }
                 .ignoresSafeArea()
         }

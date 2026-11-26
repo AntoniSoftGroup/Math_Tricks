@@ -138,7 +138,8 @@ final class GraphViewController: ThemedViewController {
 }
 
 /// Rendering and interaction follow Android SimpleLineChart.
-private final class AppLineChart: UIView {
+final class AppLineChart: UIView {
+    var lineTint: UIColor? { didSet { setNeedsDisplay() } }
     var settings = AppSettings() { didSet { setNeedsDisplay() } }
     var smoothed = false { didSet { setNeedsDisplay() } }
     var fractional = false { didSet { if oldValue != fractional { updateBounds() } } }
@@ -150,11 +151,12 @@ private final class AppLineChart: UIView {
     private var selection: Int?
     private var seriesRanges: [(start: Double, end: Double, count: Int64)] = []
     private let decimal: NumberFormatter = {
-        let formatter = NumberFormatter(); formatter.minimumFractionDigits = 1; formatter.maximumFractionDigits = 1
+        let formatter = NumberFormatter(); formatter.locale = AppNumberNotation.locale; formatter.minimumFractionDigits = 1; formatter.maximumFractionDigits = 1
         formatter.usesGroupingSeparator = false; return formatter
     }()
     private var font: UIFont { UIFont.systemFont(ofSize: 11) }
     private var lineColor: UIColor {
+        if let lineTint { return lineTint }
         let palette = ThemePalette(settings: settings)
         return palette.theme == .light ? .black : palette.theme == .dark ? ThemeColor.rgb(0xAAAAAA) : palette.text
     }
@@ -388,7 +390,7 @@ private final class AppLineChart: UIView {
             brace.addCurve(to: CGPoint(x: mid + 8, y: top), controlPoint1: CGPoint(x: mid + 2, y: top - h), controlPoint2: CGPoint(x: mid + 2, y: top))
             brace.addCurve(to: CGPoint(x: right, y: top + h), controlPoint1: CGPoint(x: right, y: top), controlPoint2: CGPoint(x: right, y: top))
             lineColor.setStroke(); brace.lineWidth = 1.2; brace.stroke()
-            let label = String(format: CatalogText.ui("graph_series_days"), locale: Locale.current, range.count), half = (label as NSString).size(withAttributes: [.font: font]).width / 2
+            let label = String(format: CatalogText.ui("graph_series_days"), locale: AppNumberNotation.locale, range.count), half = (label as NSString).size(withAttributes: [.font: font]).width / 2
             mid = max(plot.minX + half, min(plot.maxX - half, mid))
             if mid - half >= previousRight + 4 { drawText(label, x: mid, baseline: top - h - 5); previousRight = mid + half }
         }

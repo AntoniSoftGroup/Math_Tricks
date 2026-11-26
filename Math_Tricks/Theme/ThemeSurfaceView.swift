@@ -4,13 +4,15 @@ import UIKit
 final class ThemeSurfaceView: UIView {
     enum Mode { case button, icon, card, dialog }
     private let mode: Mode
+    private let dialogCornerRadius: CGFloat
     private var palette = ThemePalette(settings: AppSettings())
     private let image = UIImageView()
     private var pressed = false
     private var enabled = true
 
-    init(_ mode: Mode) {
+    init(_ mode: Mode, dialogCornerRadius: CGFloat = 20) {
         self.mode = mode
+        self.dialogCornerRadius = dialogCornerRadius
         super.init(frame: .zero)
         isUserInteractionEnabled = false
         isOpaque = false
@@ -44,12 +46,27 @@ final class ThemeSurfaceView: UIView {
     override func draw(_ rect: CGRect) {
         guard let context = UIGraphicsGetCurrentContext() else { return }
         if mode == .dialog {
-            let panel = UIBezierPath(roundedRect: bounds.insetBy(dx: 0.5, dy: 0.5), cornerRadius: 20)
+            let box = bounds.insetBy(dx: 0.5, dy: 0.5)
+            guard box.width > 0, box.height > 0 else { return }
+            let panel = UIBezierPath(roundedRect: box, cornerRadius: dialogCornerRadius)
+            let fill = palette.dialogBackground
+            if let start = palette.dialogGradientStart,
+               let gradient = CGGradient(colorsSpace: nil, colors: [start.cgColor, fill.cgColor] as CFArray, locations: nil) {
+                context.saveGState()
+                context.addPath(panel.cgPath)
+                context.clip()
+                context.drawLinearGradient(gradient, start: CGPoint(x: box.midX, y: box.minY),
+                                           end: CGPoint(x: box.midX, y: box.maxY), options: [])
+                context.restoreGState()
+            } else {
+                context.setFillColor(fill.cgColor)
+                context.addPath(panel.cgPath)
+                context.fillPath()
+            }
             context.addPath(panel.cgPath)
-            context.setFillColor(palette.dialogBackground.cgColor)
             context.setStrokeColor(palette.divider.cgColor)
             context.setLineWidth(1)
-            context.drawPath(using: .fillStroke)
+            context.strokePath()
             return
         }
         if palette.theme.isClassic {

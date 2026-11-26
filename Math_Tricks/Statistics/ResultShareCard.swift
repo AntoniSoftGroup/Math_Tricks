@@ -47,11 +47,11 @@ enum ResultShareCard {
         let average = count > 0 ? total / Double(count) : nil
         let intro: String
         if !model.exampleRows {
-            intro = String.localizedStringWithFormat(ResultText.text("results_share_tricks_intro"), Int64(count))
+            intro = AppNumberNotation.digits(String.localizedStringWithFormat(ResultText.text("results_share_tricks_intro"), Int64(count)))
         } else if count == 0 {
             intro = ResultText.text("results_share_no_clean")
         } else {
-            intro = String.localizedStringWithFormat(ResultText.text("results_share_clean_intro"), Int64(count), ResultText.time(total), ResultText.time(average))
+            intro = AppNumberNotation.digits(String.localizedStringWithFormat(ResultText.text("results_share_clean_intro"), Int64(count), ResultText.time(total), ResultText.time(average)))
         }
         let metrics=model.exampleRows ? [ResultMetric(value:String(count),caption:ResultText.text("results_share_solved_label")),ResultMetric(value:ResultText.time(total),caption:ResultText.text("results_total_time")),ResultMetric(value:ResultText.time(average),caption:ResultText.text("results_average_time"))] : []
         guard let image = make(title:ResultText.format("results_share_game_type",title),subtitle:intro,score:score,scoreCaption:label,metrics:metrics,headings:model.exampleRows ? [ResultText.text("results_example"),ResultText.text("results_first_time_header"),ResultText.text("results_current_time")] : [ResultText.text("results_trick"),ResultText.text("results_share_solved_label")],rows:rows,settings:settings) else { return nil }
@@ -72,7 +72,7 @@ enum ResultShareCard {
         NSLayoutConstraint.activate([logo.widthAnchor.constraint(equalToConstant:208),logo.heightAnchor.constraint(equalToConstant:208)])
         brand.addArrangedSubview(logo);brand.addArrangedSubview(label("Math Tricks",48,accent,center:false));column.addArrangedSubview(brand)
         let stores=ResultUI.stack(.horizontal,spacing:24);stores.distribution = .fillEqually
-        for (value,caption) in [(ResultText.format("results_store_rating",String(format:"%.1f",locale:Locale.current,4.5)),ResultText.text("results_store_reviews")),(ResultText.text("results_store_download_count"),ResultText.text("results_store_downloads"))] {
+        for (value,caption) in [(ResultText.format("results_store_rating",String(format:"%.1f",locale:AppNumberNotation.locale,4.5)),ResultText.text("results_store_reviews")),(ResultText.text("results_store_download_count"),ResultText.text("results_store_downloads"))] {
             let stack=ResultUI.stack(.vertical,spacing:8);stack.addArrangedSubview(label(value,36,palette.primary));stack.addArrangedSubview(label(caption,26,palette.secondary));stores.addArrangedSubview(stack)
         }
         column.addArrangedSubview(stores)
@@ -91,7 +91,12 @@ enum ResultShareCard {
             let row=ResultUI.stack(.horizontal,spacing:12);row.alignment = .center
             row.isLayoutMarginsRelativeArrangement=true;row.directionalLayoutMargins=NSDirectionalEdgeInsets(top:header ? 0 : 20,leading:0,bottom:header ? 16 : 20,trailing:0)
             if correct { let icon=UIImageView(image:UIImage(named:"ic_result_correct")?.withTintColor(palette.success,renderingMode:.alwaysOriginal));icon.contentMode = .scaleAspectFit;icon.widthAnchor.constraint(equalToConstant:30).isActive=true;icon.heightAnchor.constraint(equalToConstant:30).isActive=true;row.addArrangedSubview(icon) }
-            row.addArrangedSubview(label(title,header ? 26 : 30,header ? palette.secondary : palette.primary,center:false))
+            let titleLabel = label(title,header ? 26 : 30,header ? palette.secondary : palette.primary,center:false)
+            if correct {
+                titleLabel.semanticContentAttribute = .forceLeftToRight
+                titleLabel.attributedText = AppBidi.leftToRight(NSAttributedString(string: title, attributes: [.font: titleLabel.font!, .foregroundColor: palette.primary]))
+            }
+            row.addArrangedSubview(titleLabel)
             for value in values {let text=label(value,header ? 26 : 30,header ? palette.secondary : palette.primary);text.widthAnchor.constraint(equalToConstant:190).isActive=true;row.addArrangedSubview(text)}
             return row
         }

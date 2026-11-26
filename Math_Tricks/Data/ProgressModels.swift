@@ -38,6 +38,12 @@ nonisolated enum GameMode: String, Codable, Sendable {
 
 nonisolated enum AppTheme: Int, Codable, Sendable {
     case light = 1, dark, lightAurora, darkAurora, aurora, neon
+
+    static func rescaledTimelyPosition(_ previousPercent: Int) -> Double {
+        let previousMinimum = 10
+        let clamped = max(previousMinimum, min(100, previousPercent))
+        return Double(clamped - previousMinimum) / Double(100 - previousMinimum)
+    }
 }
 
 nonisolated struct OnboardingState: Codable, Sendable, Equatable {
@@ -85,8 +91,20 @@ nonisolated struct AppSettings: Codable, Sendable, Equatable {
     var themeBaseColorHex: String?
     var themeIntensity = 100
     var themeIntensities: [String: Int] = [:]
+    var timelyIntensityRescaled: Bool?
     var useSystemFontSize = true
     var fontSizePercent = 100
+
+    mutating func rescaleSavedTimelyIntensity() {
+        guard timelyIntensityRescaled != true else { return }
+        func converted(_ percent: Int) -> Int {
+            Int((AppTheme.rescaledTimelyPosition(percent) * 100).rounded())
+        }
+        if theme == .aurora { themeIntensity = converted(themeIntensity) }
+        let timelyKey = String(AppTheme.aurora.rawValue)
+        if let percent = themeIntensities[timelyKey] { themeIntensities[timelyKey] = converted(percent) }
+        timelyIntensityRescaled = true
+    }
 }
 
 nonisolated enum SettingsChange: Sendable {
@@ -98,6 +116,7 @@ nonisolated enum SettingsChange: Sendable {
     case trainingExampleCount(Int)
     case age(Int?)
     case declaredAgeRange(DeclaredAgeBounds)
+    case skipAgeStep
     case sound(Bool)
     case vibration(Bool)
     case wrongAnswerSignal(Bool)

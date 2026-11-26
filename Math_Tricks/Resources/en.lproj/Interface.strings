@@ -170,6 +170,7 @@
 "cloud.accountChanged" = "Apple / Google account changed. This account has separate progress.";
 "cloud.accountHelp" = "Link Google to access this progress on Android. Local progress is available offline.";
 "cloud.appleLinked" = "Apple already linked";
+"cloud.automaticSaveHelp" = "With sync active, your progress is automatically saved to the cloud while you’re signed in and connected to the internet.";
 "cloud.capacityTitle" = "Save backup to file";
 "cloud.capacityWarning" = "Your cloud backup is approaching or has reached its limit. Save a complete backup to a file. Cloud sync remains available while the data fits its limits.";
 "cloud.changed" = "Progress changed during synchronization. Please try again.";
@@ -179,6 +180,7 @@
 "cloud.coins" = "Coins";
 "cloud.comparisonHelp" = "Your choice keeps the coin balance together with its coin unlocks. Records, levels and graph history are merged. Total solved uses the larger count. Daily progress follows its date; an expired streak may reset after restoration.";
 "cloud.conflict" = "Coin balances conflict. Choose which progress to keep.";
+"cloud.conflictPaused" = "Sync paused";
 "cloud.connecting" = "Connecting to Apple / Google…";
 "cloud.deleteAccount" = "Delete cloud account";
 "cloud.deleteConfirm" = "Delete this cloud account and its cloud progress? You must confirm sign-in. Progress on this device will remain.";
@@ -201,6 +203,7 @@
 "cloud.guest" = "Cloud account: not signed in";
 "cloud.invalid" = "Backup validation failed. Local progress was retained.";
 "cloud.later" = "Later";
+"cloud.dontShowAgain" = "Don’t show again";
 "cloud.linkApple" = "Link Apple";
 "cloud.linkConfirm" = "Link Apple and Google to one account? Their sign-in information, including email addresses, will be associated with the same progress.";
 "cloud.linkGoogle" = "Link Google";
@@ -209,10 +212,24 @@
 "cloud.linkedElsewhere" = "This sign-in method belongs to another account. Its progress was not changed.";
 "cloud.local" = "On phone";
 "cloud.localOnlyDetails" = "Cloud backup includes detailed statistics for levels 1–10 and summaries through level 100. Additional statistics remain on this device. If the cloud size limit is exceeded, its copy stops updating. Save a complete backup to a file.";
+"cloud.manualRestoreHelp" = "“%1$@” replaces the progress on this device with the cloud backup. Use it when you need to recover saved progress, for example after reinstalling the app.";
+"cloud.manualSaveHelp" = "“%1$@” starts a manual save when you want to send your latest progress to the cloud right away.";
 "cloud.maxLevel" = "Highest unlocked level";
 "cloud.missing" = "This account has no cloud backup yet";
+"cloud.missingKnownBackup" = "The previous cloud backup is missing. Automatic upload is paused.";
 "cloud.paused" = "Automatic sync is paused until you save or restore cloud progress.";
+"cloud.progressHelp" = "Problem with progress";
+"cloud.progressHelpConnection" = "Check your internet connection and try again.";
+"cloud.progressHelpBackup" = "Check that you’re signed in to the right cloud account. Save a copy of your current progress to a file before restoring.";
 "cloud.pending" = "Local changes are waiting to sync";
+"cloud.progressHelpCreate" = "If this is the right account, choose “%1$@” to create a cloud backup. If you expected a backup, sign in to the account you used before.";
+"cloud.progressHelpCustom" = "The custom formulas or training games on this device differ from those in the cloud. Compare the two lists and choose which set to keep.";
+"cloud.progressHelpExport" = "Save a backup to a file to keep a full copy of your progress.";
+"cloud.progressHelpFilePaused" = "A backup file replaced the progress on this device.";
+"cloud.progressHelpRecover" = "Check which cloud account you’re using. If its backup is still unavailable, save this device’s progress to a file or restore a file backup you trust.";
+"cloud.progressHelpResetPaused" = "Progress was reset only on this device.";
+"cloud.progressHelpResume" = "To resume automatic sync, choose “%1$@” or “%2$@” in Cloud Progress. Before restoring, save a copy of this device’s progress to a file.";
+"cloud.progressHelpWallet" = "The coin balance or tricks unlocked with coins differ between this device and the cloud. Compare both versions and choose which balance and unlocks to keep.";
 "cloud.providerLinked" = "%@ already linked";
 "cloud.remote" = "In cloud";
 "cloud.reset" = "Reset all progress";
@@ -253,3 +270,11 @@
 "pro.verification_error" = "We couldn’t verify your purchase. Try restoring purchases.";
 "pro.error" = "Couldn’t complete the request. Check your internet connection and try again.";
 "pro.not_found" = "No full-version purchase was found for this Apple Account.";
+
+"quick_hint" = "Quick hint";
+
+"solution_step_by_step" = "Step-by-step scheme";
+"accessibility_zoom_in" = "Zoom in";
+"accessibility_zoom_out" = "Zoom out";
+"accessibility_toggle_keyboard" = "Show or hide keyboard";
+"cloud.resolve" = "Choose progress";

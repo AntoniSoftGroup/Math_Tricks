@@ -1,6 +1,6 @@
 "all" = "Semua";
 "another_example" = "Contoh lain";
-"apply_theme" = "Apply theme";
+"apply_theme" = "Terapkan tema";
 "archive_description" = "Simpan atau pulihkan progres, pengaturan, dan riwayat latihan app ini melalui File.";
 "archive_export" = "Simpan cadangan ke file";
 "archive_final_confirm" = "Cadangan lokal akan dibuat terlebih dahulu. Lanjutkan?";
@@ -158,8 +158,8 @@
 "rule_steps_coming_soon_short" = "Segera hadir: solusi langkah demi langkah";
 "solution_insert_answer" = "Masukkan jawaban: %1$s";
 "solve_step_separately_fmt" = "Selesaikan\nterpisah:\n%s";
-"steps_height_decrease" = "Decrease hint panel height";
-"steps_height_increase" = "Increase hint panel height";
+"steps_height_decrease" = "Kurangi tinggi panel petunjuk";
+"steps_height_increase" = "Tambah tinggi panel petunjuk";
 
 "solution_solve_all_btn" = "Selesaikan semua: %d";
 "solution_next_step_btn" = "Langkah selanjutnya: %d";
@@ -170,6 +170,7 @@
 "cloud.accountChanged" = "Akun Apple / Google berubah. Setiap akun memiliki progres terpisah.";
 "cloud.accountHelp" = "Tautkan Google untuk membuka progres ini di Android. Progres lokal tersedia secara offline.";
 "cloud.appleLinked" = "Apple sudah ditautkan";
+"cloud.automaticSaveHelp" = "Saat sinkronisasi aktif, progres Anda disimpan otomatis ke cloud selama Anda masuk ke akun dan terhubung ke internet.";
 "cloud.capacityTitle" = "Simpan cadangan ke file";
 "cloud.capacityWarning" = "Cadangan cloud hampir penuh. Simpan cadangan ke file. Sinkronisasi tetap berjalan selama data masih muat.";
 "cloud.changed" = "Progres berubah saat sinkronisasi. Coba lagi.";
@@ -179,6 +180,7 @@
 "cloud.coins" = "Koin";
 "cloud.comparisonHelp" = "Pilihan mempertahankan saldo koin beserta item yang dibuka dengannya. Rekor, level, dan grafik digabung. Total diselesaikan memakai nilai terbesar. Kemajuan harian mengikuti tanggal; rangkaian yang kedaluwarsa dapat direset setelah pemulihan.";
 "cloud.conflict" = "Saldo koin bertentangan. Pilih progres yang ingin disimpan.";
+"cloud.conflictPaused" = "Sinkronisasi dijeda";
 "cloud.connecting" = "Menghubungkan ke Apple / Google…";
 "cloud.deleteAccount" = "Hapus akun cloud";
 "cloud.deleteConfirm" = "Hapus akun ini beserta progresnya di cloud? Anda harus mengonfirmasi proses masuk. Progres di perangkat ini akan tetap ada.";
@@ -201,6 +203,7 @@
 "cloud.guest" = "Akun cloud: belum masuk";
 "cloud.invalid" = "Validasi cadangan gagal. Progres lokal tetap disimpan.";
 "cloud.later" = "Nanti";
+"cloud.dontShowAgain" = "Jangan tampilkan lagi";
 "cloud.linkApple" = "Tautkan Apple";
 "cloud.linkConfirm" = "Tautkan Apple dan Google ke satu akun? Informasi masuknya, termasuk alamat email, akan dikaitkan dengan progres yang sama.";
 "cloud.linkGoogle" = "Tautkan Google";
@@ -209,10 +212,24 @@
 "cloud.linkedElsewhere" = "Metode masuk ini milik akun lain. Progresnya tidak diubah.";
 "cloud.local" = "Di ponsel";
 "cloud.localOnlyDetails" = "Cloud menyimpan detail level 1–10 dan ringkasan hingga level 100. Statistik lainnya tetap di perangkat ini. Jika batas ukuran terlampaui, salinan cloud berhenti diperbarui. Simpan cadangan lengkap ke file.";
+"cloud.manualRestoreHelp" = "“%1$@” mengganti progres perangkat ini dengan cadangan cloud. Gunakan untuk mendapatkan kembali progres yang sudah disimpan, misalnya setelah menginstal ulang aplikasi.";
+"cloud.manualSaveHelp" = "“%1$@” memulai penyimpanan manual saat Anda ingin segera mengirim progres terbaru ke cloud.";
 "cloud.maxLevel" = "Level tertinggi terbuka";
 "cloud.missing" = "Akun ini belum memiliki cadangan cloud";
+"cloud.missingKnownBackup" = "Cadangan sebelumnya tidak ditemukan. Unggahan otomatis dijeda.";
 "cloud.paused" = "Sinkronisasi otomatis dijeda hingga menyimpan atau memulihkan progres cloud.";
+"cloud.progressHelp" = "Masalah dengan progres";
+"cloud.progressHelpConnection" = "Periksa koneksi internet Anda dan coba lagi.";
+"cloud.progressHelpBackup" = "Pastikan Anda masuk ke akun cloud yang benar. Simpan salinan progres saat ini ke file sebelum memulihkan.";
 "cloud.pending" = "Perubahan lokal menunggu sinkronisasi";
+"cloud.progressHelpCreate" = "Jika akunnya benar, pilih “%1$@” untuk membuat cadangan cloud. Jika sebelumnya sudah punya cadangan, masuk ke akun yang Anda gunakan saat itu.";
+"cloud.progressHelpCustom" = "Rumus atau permainan latihan kustom di perangkat ini berbeda dari yang ada di cloud. Bandingkan kedua daftar dan pilih kumpulan yang ingin dipertahankan.";
+"cloud.progressHelpExport" = "Simpan cadangan ke file agar Anda memiliki salinan lengkap progres Anda.";
+"cloud.progressHelpFilePaused" = "File cadangan menggantikan progres pada perangkat ini.";
+"cloud.progressHelpRecover" = "Periksa akun cloud yang Anda gunakan. Jika cadangannya masih tidak tersedia, simpan progres perangkat ini ke file atau pulihkan dari file cadangan yang tepercaya.";
+"cloud.progressHelpResetPaused" = "Progres hanya diatur ulang pada perangkat ini.";
+"cloud.progressHelpResume" = "Untuk melanjutkan sinkronisasi otomatis, pilih “%1$@” atau “%2$@” di bagian progres cloud. Sebelum memulihkan, simpan salinan progres perangkat ini dalam file.";
+"cloud.progressHelpWallet" = "Saldo koin atau trik yang dibuka dengan koin berbeda antara perangkat ini dan cloud. Bandingkan kedua versi, lalu pilih saldo dan trik yang ingin dipertahankan.";
 "cloud.providerLinked" = "%@ sudah ditautkan";
 "cloud.remote" = "Di cloud";
 "cloud.reset" = "Reset semua progres";
@@ -253,3 +270,10 @@
 "pro.verification_error" = "Pembelianmu tidak dapat diverifikasi. Coba pulihkan pembelian.";
 "pro.error" = "Permintaan tidak dapat diselesaikan. Periksa koneksi internet dan coba lagi.";
 "pro.not_found" = "Tidak ditemukan pembelian versi lengkap untuk Akun Apple ini.";
+
+"quick_hint" = "Petunjuk singkat";
+"solution_step_by_step" = "Skema penyelesaian langkah demi langkah";
+"accessibility_zoom_in" = "Perbesar";
+"accessibility_zoom_out" = "Perkecil";
+"accessibility_toggle_keyboard" = "Tampilkan atau sembunyikan papan ketik";
+"cloud.resolve" = "Pilih progres";

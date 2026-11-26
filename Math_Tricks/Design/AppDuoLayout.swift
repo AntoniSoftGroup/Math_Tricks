@@ -257,9 +257,9 @@ enum AppDuoLayout {
 
     /// Returns the largest unobscured part of this component, in local coordinates.
     /// Region frames already contain Apple's touch margins; do not add them twice.
-    static func unobscuredFrame(in view: UIView, within frame: CGRect) -> CGRect {
+    static func unobscuredFrame(in view: UIView, within frame: CGRect, avoidingDivisions: Bool = false) -> CGRect {
         guard view.usesDuoLayout, frame.width > 0, frame.height > 0 else { return frame }
-        let obstacles = occlusionFrames(in: view)
+        let obstacles = occlusionFrames(in: view) + (avoidingDivisions ? divisionFrames(in: view) : [])
         var candidates = [frame]
         for obstacle in obstacles where !obstacle.isEmpty && !obstacle.isNull {
             candidates = candidates.flatMap { candidate -> [CGRect] in
@@ -285,6 +285,7 @@ class AppDuoAvoidingView: UIView {
     var extendsAcrossTopCamera = false
     var protectsRoundedCorners = false
     var avoidsCameraOcclusions = true
+    var avoidsDivisions = false
     private var cameraHeight: NSLayoutConstraint?
 
     override init(frame: CGRect) {
@@ -310,7 +311,9 @@ class AppDuoAvoidingView: UIView {
     }
 
     override func updateConstraints() {
-        var frame = avoidsCameraOcclusions ? AppDuoLayout.unobscuredFrame(in: self, within: bounds) : bounds
+        var frame = avoidsCameraOcclusions
+            ? AppDuoLayout.unobscuredFrame(in: self, within: bounds, avoidingDivisions: avoidsDivisions)
+            : bounds
         if extendsAcrossTopCamera {
             if cameraHeight == nil {
                 cameraHeight = heightAnchor.constraint(greaterThanOrEqualToConstant: AppMetrics.headerHeight)

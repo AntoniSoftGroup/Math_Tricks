@@ -1,6 +1,6 @@
 "all" = "Toate";
 "another_example" = "Alt exemplu";
-"apply_theme" = "Apply theme";
+"apply_theme" = "Aplică stilul";
 "archive_description" = "Salvează sau restabilește progresul, configurările și istoricul aplicației prin Fișiere.";
 "archive_export" = "Salvează copia într-un fișier";
 "archive_final_confirm" = "Mai întâi se va crea o copie locală. Continui?";
@@ -158,8 +158,8 @@
 "rule_steps_coming_soon_short" = "În curând: soluție pas cu pas";
 "solution_insert_answer" = "Introdu răspunsul: %1$s";
 "solve_step_separately_fmt" = "Rezolvă\nseparat:\n%s";
-"steps_height_decrease" = "Decrease hint panel height";
-"steps_height_increase" = "Increase hint panel height";
+"steps_height_decrease" = "Micșorează înălțimea panoului de indicii";
+"steps_height_increase" = "Mărește înălțimea panoului de indicii";
 
 "solution_solve_all_btn" = "Rezolvă tot: %d";
 "solution_next_step_btn" = "Pasul următor: %d";
@@ -170,6 +170,7 @@
 "cloud.accountChanged" = "Contul Apple / Google s-a schimbat. Fiecare cont are propriul progres.";
 "cloud.accountHelp" = "Asociază Google pentru a accesa acest progres pe Android. Progresul local este disponibil offline.";
 "cloud.appleLinked" = "Apple este deja asociat";
+"cloud.automaticSaveHelp" = "Când sincronizarea este activă, progresul se salvează automat în cloud cât timp ești conectat la cont și ai acces la internet.";
 "cloud.capacityTitle" = "Salvează copia într-un fișier";
 "cloud.capacityWarning" = "Copia cloud este aproape plină. Salvează o copie într-un fișier. Sincronizarea continuă cât timp datele se încadrează în limită.";
 "cloud.changed" = "Progresul s-a schimbat în timpul sincronizării. Încearcă din nou.";
@@ -179,6 +180,7 @@
 "cloud.coins" = "Monede";
 "cloud.comparisonHelp" = "Alegerea păstrează soldul monedelor împreună cu deblocările aferente. Recordurile, nivelurile și graficele se combină. Totalul rezolvat folosește valoarea mai mare. Progresul zilnic ține cont de dată; o serie expirată se poate reseta după restaurare.";
 "cloud.conflict" = "Soldurile monedelor sunt în conflict. Alege progresul de păstrat.";
+"cloud.conflictPaused" = "Sincronizarea este întreruptă temporar";
 "cloud.connecting" = "Conectare la Apple / Google…";
 "cloud.deleteAccount" = "Șterge contul din cloud";
 "cloud.deleteConfirm" = "Ștergi acest cont și progresul său din cloud? Va trebui să confirmi autentificarea. Progresul de pe acest dispozitiv va fi păstrat.";
@@ -201,6 +203,7 @@
 "cloud.guest" = "Cont cloud: neconectat";
 "cloud.invalid" = "Copia nu a trecut validarea. Progresul local a fost păstrat.";
 "cloud.later" = "Mai târziu";
+"cloud.dontShowAgain" = "Nu mai afișa";
 "cloud.linkApple" = "Asociază Apple";
 "cloud.linkConfirm" = "Asociezi Apple și Google cu același cont? Datele de autentificare, inclusiv adresele de e-mail, vor fi asociate aceluiași progres.";
 "cloud.linkGoogle" = "Asociază Google";
@@ -209,10 +212,24 @@
 "cloud.linkedElsewhere" = "Această metodă de autentificare aparține altui cont. Progresul său nu a fost modificat.";
 "cloud.local" = "Pe telefon";
 "cloud.localOnlyDetails" = "Cloudul păstrează detaliile nivelurilor 1–10 și rezumatele până la nivelul 100. Celelalte statistici rămân pe dispozitiv. Dacă limita de dimensiune este depășită, copia cloud nu se mai actualizează. Salvează o copie completă într-un fișier.";
+"cloud.manualRestoreHelp" = "„%1$@” înlocuiește progresul de pe acest dispozitiv cu copia din cloud. Folosește opțiunea când vrei să recuperezi progresul salvat, de exemplu după reinstalarea aplicației.";
+"cloud.manualSaveHelp" = "„%1$@” pornește o salvare manuală atunci când vrei să trimiți imediat progresul recent în cloud.";
 "cloud.maxLevel" = "Cel mai înalt nivel deblocat";
 "cloud.missing" = "Acest cont nu are încă o copie de siguranță în cloud";
+"cloud.missingKnownBackup" = "Copia anterioară din cloud lipsește. Încărcarea automată este suspendată.";
 "cloud.paused" = "Sincronizarea automată este oprită până la salvarea sau restaurarea din cloud.";
+"cloud.progressHelp" = "Problemă cu progresul";
+"cloud.progressHelpConnection" = "Verifică conexiunea la internet și încearcă din nou.";
+"cloud.progressHelpBackup" = "Asigură-te că ești conectat la contul cloud corect. Înainte de restaurare, salvează într-un fișier o copie a progresului actual.";
 "cloud.pending" = "Modificările locale așteaptă sincronizarea";
+"cloud.progressHelpCreate" = "Dacă acesta este contul corect, alege „%1$@” pentru a crea un backup în cloud. Dacă aveai deja un backup, autentifică-te în contul folosit înainte.";
+"cloud.progressHelpCustom" = "Formulele sau jocurile de antrenament personalizate de pe acest dispozitiv diferă de cele din cloud. Compară cele două liste și alege ce set păstrezi.";
+"cloud.progressHelpExport" = "Salvează un backup într-un fișier pentru a păstra o copie completă a progresului.";
+"cloud.progressHelpFilePaused" = "Un fișier de backup a înlocuit progresul de pe acest dispozitiv.";
+"cloud.progressHelpRecover" = "Verifică ce cont cloud folosești. Dacă backupul rămâne indisponibil, salvează progresul dispozitivului într-un fișier sau restaurează o copie de siguranță de încredere din fișier.";
+"cloud.progressHelpResetPaused" = "Progresul a fost resetat doar pe acest dispozitiv.";
+"cloud.progressHelpResume" = "Pentru a relua sincronizarea automată, alege „%1$@” sau „%2$@” în secțiunea progresului din cloud. Înainte să restaurezi, salvează într-un fișier o copie a progresului de pe acest dispozitiv.";
+"cloud.progressHelpWallet" = "Soldul monedelor sau trucurile deblocate cu monede diferă între acest dispozitiv și cloud. Compară cele două versiuni și alege ce sold și ce deblocări păstrezi.";
 "cloud.providerLinked" = "%@ este deja asociat";
 "cloud.remote" = "În cloud";
 "cloud.reset" = "Resetează tot progresul";
@@ -253,3 +270,10 @@
 "pro.verification_error" = "Cumpărarea nu a putut fi verificată. Încearcă să restabilești cumpărăturile.";
 "pro.error" = "Cererea nu a putut fi finalizată. Verifică conexiunea la internet și încearcă din nou.";
 "pro.not_found" = "Nu s-a găsit nicio cumpărătură a versiunii complete pentru acest cont Apple.";
+
+"quick_hint" = "Indiciu scurt";
+"solution_step_by_step" = "Schemă pas cu pas";
+"accessibility_zoom_in" = "Mărește";
+"accessibility_zoom_out" = "Micșorează";
+"accessibility_toggle_keyboard" = "Afișează sau ascunde tastatura";
+"cloud.resolve" = "Alege progresul";

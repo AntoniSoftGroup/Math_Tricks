@@ -1,6 +1,6 @@
 "all" = "Tous";
 "another_example" = "Autre exemple";
-"apply_theme" = "Apply theme";
+"apply_theme" = "Appliquer le style";
 "archive_description" = "Enregistrez ou restaurez la progression, les réglages et l’historique de cette app dans Fichiers.";
 "archive_export" = "Enregistrer la sauvegarde dans un fichier";
 "archive_final_confirm" = "Une sauvegarde locale sera d’abord créée. Continuer ?";
@@ -158,8 +158,8 @@
 "rule_steps_coming_soon_short" = "Bientôt disponible : solution étape par étape";
 "solution_insert_answer" = "Insérer la réponse : %1$s";
 "solve_step_separately_fmt" = "Résoudre\nséparément:\n%s";
-"steps_height_decrease" = "Decrease hint panel height";
-"steps_height_increase" = "Increase hint panel height";
+"steps_height_decrease" = "Réduire la hauteur du panneau d’aide";
+"steps_height_increase" = "Augmenter la hauteur du panneau d’aide";
 
 "solution_solve_all_btn" = "Tout résoudre : %d";
 "solution_next_step_btn" = "Étape suivante : %d";
@@ -170,6 +170,7 @@
 "cloud.accountChanged" = "Le compte Apple / Google a changé. Chaque compte possède sa propre progression.";
 "cloud.accountHelp" = "Associez Google pour accéder à cette progression sur Android. La progression locale est disponible hors ligne.";
 "cloud.appleLinked" = "Apple est déjà associé";
+"cloud.automaticSaveHelp" = "Lorsque la synchronisation est active, votre progression est automatiquement enregistrée dans le cloud si vous êtes connecté à votre compte et à Internet.";
 "cloud.capacityTitle" = "Enregistrer la sauvegarde dans un fichier";
 "cloud.capacityWarning" = "La sauvegarde cloud est presque pleine. Enregistrez une sauvegarde dans un fichier. La synchronisation continue tant que les données tiennent dans la limite.";
 "cloud.changed" = "La progression a changé pendant la synchronisation. Réessayez.";
@@ -179,6 +180,7 @@
 "cloud.coins" = "Pièces";
 "cloud.comparisonHelp" = "Le choix conserve ensemble le solde de pièces et ses déblocages. Les records, niveaux et graphiques sont fusionnés. Le total résolu utilise la valeur la plus élevée. La progression quotidienne tient compte de la date ; une série expirée peut être remise à zéro après restauration.";
 "cloud.conflict" = "Les soldes de pièces sont en conflit. Choisissez la progression à conserver.";
+"cloud.conflictPaused" = "Synchronisation en pause";
 "cloud.connecting" = "Connexion à Apple / Google…";
 "cloud.deleteAccount" = "Supprimer le compte cloud";
 "cloud.deleteConfirm" = "Supprimer ce compte cloud et sa progression dans le cloud ? Vous devrez confirmer la connexion. La progression sur cet appareil sera conservée.";
@@ -201,6 +203,7 @@
 "cloud.guest" = "Compte cloud : non connecté";
 "cloud.invalid" = "La sauvegarde n’a pas passé la validation. La progression locale est conservée.";
 "cloud.later" = "Plus tard";
+"cloud.dontShowAgain" = "Ne plus afficher";
 "cloud.linkApple" = "Associer Apple";
 "cloud.linkConfirm" = "Associer Apple et Google à un même compte ? Leurs informations de connexion, y compris les adresses e-mail, seront associées à la même progression.";
 "cloud.linkGoogle" = "Associer Google";
@@ -209,10 +212,24 @@
 "cloud.linkedElsewhere" = "Cette méthode de connexion appartient à un autre compte. Sa progression n’a pas été modifiée.";
 "cloud.local" = "Sur le téléphone";
 "cloud.localOnlyDetails" = "Le cloud conserve les détails des niveaux 1–10 et les résumés jusqu’au niveau 100. Les autres statistiques restent sur cet appareil. Si la limite de taille est dépassée, la copie cloud cesse de se mettre à jour. Enregistrez une sauvegarde complète dans un fichier.";
+"cloud.manualRestoreHelp" = "« %1$@ » remplace la progression sur cet appareil par la sauvegarde cloud. Utilisez cette option pour récupérer votre progression enregistrée, par exemple après avoir réinstallé l’application.";
+"cloud.manualSaveHelp" = "« %1$@ » lance un enregistrement manuel pour envoyer immédiatement votre progression récente dans le cloud.";
 "cloud.maxLevel" = "Plus haut niveau débloqué";
 "cloud.missing" = "Ce compte n’a pas encore de sauvegarde dans le cloud";
+"cloud.missingKnownBackup" = "La sauvegarde précédente est introuvable. L’envoi automatique est suspendu.";
 "cloud.paused" = "Synchronisation automatique suspendue jusqu’à la sauvegarde ou restauration cloud.";
+"cloud.progressHelp" = "Problème de progression";
+"cloud.progressHelpConnection" = "Vérifiez votre connexion Internet et réessayez.";
+"cloud.progressHelpBackup" = "Vérifiez que vous êtes connecté au bon compte cloud. Avant la restauration, enregistrez une copie de votre progression actuelle dans un fichier.";
 "cloud.pending" = "Les modifications locales attendent la synchronisation";
+"cloud.progressHelpCreate" = "Si c’est le bon compte, choisissez « %1$@ » pour créer une sauvegarde cloud. Si vous aviez déjà une sauvegarde, connectez-vous au compte utilisé auparavant.";
+"cloud.progressHelpCustom" = "Les formules ou les jeux d’entraînement personnalisés sur cet appareil diffèrent de ceux du cloud. Comparez les deux listes et choisissez celle à conserver.";
+"cloud.progressHelpExport" = "Enregistrez une sauvegarde dans un fichier pour garder une copie complète de votre progression.";
+"cloud.progressHelpFilePaused" = "Un fichier de sauvegarde a remplacé la progression sur cet appareil.";
+"cloud.progressHelpRecover" = "Vérifiez le compte cloud utilisé. Si sa sauvegarde reste indisponible, enregistrez la progression de cet appareil dans un fichier ou restaurez une sauvegarde fiable depuis un fichier.";
+"cloud.progressHelpResetPaused" = "La progression a été réinitialisée uniquement sur cet appareil.";
+"cloud.progressHelpResume" = "Pour reprendre la synchronisation automatique, choisissez « %1$@ » ou « %2$@ » dans la progression cloud. Avant la restauration, sauvegardez la progression de cet appareil dans un fichier.";
+"cloud.progressHelpWallet" = "Le solde de pièces ou les astuces débloquées avec des pièces diffèrent entre cet appareil et le cloud. Comparez les deux versions et choisissez le solde et les déblocages à conserver.";
 "cloud.providerLinked" = "%@ est déjà associé";
 "cloud.remote" = "Dans le cloud";
 "cloud.reset" = "Réinitialiser toute la progression";
@@ -253,3 +270,10 @@
 "pro.verification_error" = "Impossible de vérifier votre achat. Essayez de restaurer vos achats.";
 "pro.error" = "Impossible de terminer la demande. Vérifiez votre connexion Internet et réessayez.";
 "pro.not_found" = "Aucun achat de la version complète n’a été trouvé pour ce compte Apple.";
+
+"quick_hint" = "Indice rapide";
+"solution_step_by_step" = "Schéma étape par étape";
+"accessibility_zoom_in" = "Agrandir";
+"accessibility_zoom_out" = "Réduire";
+"accessibility_toggle_keyboard" = "Afficher ou masquer le clavier";
+"cloud.resolve" = "Choisir la progression";

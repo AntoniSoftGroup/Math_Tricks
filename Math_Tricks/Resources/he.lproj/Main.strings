@@ -13,12 +13,20 @@
 "activity_main_b_one_player" = "שחקן אחד";
 "activity_main_b_support" = "שלח דוא\"ל לתמיכה הטכנית";
 "activity_main_b_two_players" = "שני שחקנים";
+"activity_main_tv_days_streak" = "ימים %@ רצף של";
+"ad_privacy_error" = "לא ניתן לפתוח את אפשרויות הפרטיות. נסו שוב מאוחר יותר.";
+"ad_privacy_options" = "אפשרויות פרטיות";
 "age_screen" = "הכנס את הגיל שלך";
 "age_window" = "חלון גיל";
+"alert_dialog_player_score" = "הניקוד שלך:";
+"alert_dialog_player_score_total" = "סה\"כ נקודות:";
+"alert_dialog_player_tv_lose" = "הפסדת!";
+"alert_dialog_player_tv_win" = "ניצחת!";
 "alert_dialog_timer_end_tv_score_max" = "תוצאת שיא:";
 "alert_dialog_timer_end_tv_time_max" = "התוצאה הטובה ביותר:";
 "all_time_solved" = "נפתרו אי פעם: %@";
 "backspace" = "מחיקת ספרה";
+"buy_pro_to_remove_ads" = "להסיר פרסומות? קבלו את Math Tricks PRO!";
 "change_system_color" = "שינוי הצבע ברשימת הטריקים לפי קטגוריה";
 "day_streak_text" = "%@ - ימי רצף";
 "day_streak_today" = "%@ היום";
@@ -33,6 +41,8 @@
 "font_size_system" = "מערכת: %1$lld%%";
 "font_size_tricks_preview" = "שיטות";
 "graph" = "גרף";
+"graph_daily_target" = "יעד יומי: %1$lld";
+"graph_no_data" = "עדיין אין נתונים. שחקו כדי לראות את התוצאות שלכם.";
 "leaderboard" = "טבלת מובילים";
 "levels_stat_average" = "זמן ממוצע: %1$@";
 "levels_stat_errors" = "טעויות: %1$@";
@@ -47,6 +57,7 @@
 "option_language" = "שפה";
 "option_theme" = "נושא";
 "play_day_streak" = "שחק ברצף היומי\n(מההתראה)";
+"player_alert_dialog_tv_steps_name" = "בעיות מתמטיות\n(דרכים לנצח)!";
 "privacy_policy" = "מדיניות פרטיות";
 "reset_score" = "איפוס ניקود";
 "settings" = "הגדרות";
@@ -55,17 +66,3 @@
 "streak_shield_rules" = "כל 7 יעדים יומיים שהושלמו מעניקים ביטוח אחד. כל יום שהוחמץ צורך ביטוח אחד. יש להשלים את היעד ביום החזרה כדי לשחזר את הרצף אם יש מספיק ביטוחים לכל הימים שהוחמצו. ימים שהוחמצו אינם נספרים ברצף. אם אין מספיק ביטוחים, מתחיל רצף חדש.";
 "streak_shield_title" = "הגנה על הרצף";
 "unavailable" = "החלק הזה עדיין לא זמין.";
-"activity_main_tv_days_streak" = "ימים %@ רצף של";
-"graph_no_data" = "עדיין אין נתונים. שחקו כדי לראות את התוצאות שלכם.";
-"graph_daily_target" = "יעד יומי: %1$lld";
-"player_alert_dialog_tv_steps_name" = "בעיות מתמטיות\n(דרכים לנצח)!";
-"alert_dialog_player_tv_win" = "ניצחת!";
-"alert_dialog_player_tv_lose" = "הפסדת!";
-"alert_dialog_player_score" = "הניקוד שלך:";
-"alert_dialog_player_score_total" = "סה\"כ נקודות:";
-
-"buy_pro_to_remove_ads" = "להסיר פרסומות? קבלו את Math Tricks PRO!";
-
-"ad_privacy_options" = "אפשרויות פרטיות";
-
-"ad_privacy_error" = "לא ניתן לפתוח את אפשרויות הפרטיות. נסו שוב מאוחר יותר.";

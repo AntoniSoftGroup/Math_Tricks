@@ -18,6 +18,9 @@ nonisolated struct ImportedPracticeRecord:Sendable {
     let total:TimeInterval
     var skipped:Int=0
     let cleanTime:TimeInterval
+    var formulaKey: String? = nil
+    var formulaCaption: String? = nil
+    var isTrickRecord: Bool { trickID != nil || (formulaKey != nil && expression == nil) }
     func matches(input mode:GameInputMode?,levels:ClosedRange<Int>?)->Bool {
         let permitted:Bool
         switch mode {case .none:permitted=true;case .digits:permitted=input==0;case .choices:permitted=input==4;case .boolean:permitted=input==2}
@@ -61,5 +64,30 @@ nonisolated extension AndroidProgressArchive {
             }
         }
         return result
+    }
+}
+
+nonisolated extension TrainingCloudContent {
+    func practiceRecords(includeDetails: Bool = false) throws -> [ImportedPracticeRecord] {
+        try validate()
+        func caption(_ row: Statistic) -> String {
+            let formula = row.formulaText ?? ""
+            let a = PracticeStatistics.normalizeExpression(row.name).lowercased(), b = PracticeStatistics.normalizeExpression(formula).lowercased()
+            return formula.isEmpty || a == b ? row.name : row.name + " · " + formula
+        }
+        var out: [ImportedPracticeRecord] = []
+        let groups = Set(formulaGroups.values.map { "\($0.formula)/\($0.values[0].integer!)/\($0.values[1].integer!)" })
+        for (rows,bucket) in [(formulaGroups,true),(formulaStats,false)] {
+            for row in rows.values {
+                let v = row.values.map { $0.integer! }, level = Int(row.values[0].integer!)
+                if !includeDetails && !bucket && groups.contains("\(row.formula)/\((level-1)/10*10+1)/\(v[1])") { continue }
+                out.append(.init(id:row.formula,expression:nil,trickID:nil,level:level,input:v[1],first:v[2]>0 ? Double(v[2])/1000:nil,best:v[3]>0 ? Double(v[3])/1000:nil,solved:Int(v[5]),clean:Int(v[6]),errors:Int(v[7]),hints:Int(v[8]),attempts:Int(v[4]),completeRange:bucket,total:Double(v[10])/1000,skipped:Int(v[9]),cleanTime:Double(v[11])/1000,formulaKey:row.formula,formulaCaption:caption(row)))
+            }
+        }
+        for row in exampleStats.values {
+            let text = row.values[0].string!, mode = row.values[1].integer!, first = row.values[2].integer!, best = row.values[3].integer!
+            out.append(.init(id:row.formula+"/"+PracticeStatistics.normalizeExpression(text),expression:text,trickID:nil,level:nil,input:mode,first:Double(first)/1000,best:Double(best)/1000,solved:0,clean:0,errors:0,hints:0,attempts:0,total:0,cleanTime:0,formulaKey:row.formula,formulaCaption:caption(row)))
+        }
+        return out
     }
 }

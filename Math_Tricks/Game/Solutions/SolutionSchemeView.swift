@@ -53,6 +53,9 @@ final class SolutionSchemeView: UIView {
     private var arrowStartTimes: [ArrowKey: CFTimeInterval] = [:]
     private var displayLink: CADisplayLink?
     private let animationDuration: CFTimeInterval = 0.6
+    var arrowAnimationEndTime: CFTimeInterval {
+        arrowStartTimes.values.max().map { $0 + animationDuration } ?? 0
+    }
     private var frozen = false
     private var settings = AppSettings()
     private let padding: CGFloat = 28
@@ -62,6 +65,7 @@ final class SolutionSchemeView: UIView {
     override init(frame: CGRect) {
         super.init(frame: frame)
         backgroundColor = .clear
+        AppBidi.math(self)
         isAccessibilityElement = true
         storage.addLayoutManager(manager); manager.addTextContainer(container)
         container.lineFragmentPadding = 0
@@ -154,8 +158,7 @@ final class SolutionSchemeView: UIView {
     }
     deinit { displayLink?.invalidate() }
     private func updateAnimation() {
-        let now = CACurrentMediaTime()
-        let running = window != nil && !frozen && arrowStartTimes.values.contains { now - $0 < animationDuration }
+        let running = window != nil && !frozen && CACurrentMediaTime() < arrowAnimationEndTime
         if running, displayLink == nil {
             let link = CADisplayLink(target: AnimationTarget(self), selector: #selector(AnimationTarget.tick))
             link.add(to: .main, forMode: .common)

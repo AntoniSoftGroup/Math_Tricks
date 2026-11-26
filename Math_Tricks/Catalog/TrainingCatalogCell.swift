@@ -21,7 +21,7 @@ final class TrainingCatalogCell: AppListCell {
         backgroundColor = .clear
         name.numberOfLines = 0
         number.textAlignment = .natural
-        progress.textAlignment = .right
+        progress.textAlignment = AppBidi.trailingAlignment(in: self)
         pro.text = " PRO "; pro.textColor = .white
         for image in [star, coin, lock] {
             image.contentMode = .scaleAspectFit
@@ -83,14 +83,17 @@ final class TrainingCatalogCell: AppListCell {
     required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
     override func prepareForReuse() { super.prepareForReuse(); onToggle = nil }
 
-    func configure(trick: CatalogTrick, position: Int, value: TrickProgress?, completed: Int?, settings: AppSettings, busy: Bool) {
+    func configure(trick: CatalogTrick, position: Int, value: TrickProgress?, completed: Int?, settings: AppSettings, busy: Bool, useHTML: Bool = true) {
         let palette = ThemePalette(settings: settings)
         purchaseSurface.apply(settings:settings)
         let tint = TrainingCatalogAppearance.foreground(trick.groupID, settings: settings)
         let font = AppTypography.font(.catalogTrick, settings: settings, traits: traitCollection)
-        name.attributedText = AndroidRichText.attributed(CatalogText.text(trick.nameKey), font: font, color: palette.text)
-        number.text = String(format: "%02d.", position)
+        let title = CatalogText.text(trick.nameKey)
+        name.attributedText = useHTML
+            ? AndroidRichText.attributed(title, font: font, color: palette.text)
+            : AndroidRichText.inline(title, font: font, color: palette.text)
         number.font = AppTypography.font(.catalogTrick, settings: settings, traits: traitCollection, weight: 700).withSize(font.pointSize / 1.25)
+        number.attributedText = AppBidi.ordinal(position, in: contentView)
         progress.font = font.withSize(font.pointSize / 1.5)
         price.font = font.withSize(font.pointSize / 1.5)
         pro.font = font.withSize(font.pointSize / 1.7)
@@ -111,9 +114,9 @@ final class TrainingCatalogCell: AppListCell {
         check.isOn = value?.selected ?? false
         check.onTintColor = tint
         check.isEnabled = value != nil && !busy
-        check.accessibilityLabel = AndroidRichText.plain(CatalogText.text(trick.nameKey))
+        check.accessibilityLabel = AndroidRichText.plain(title)
         accessibilityIdentifier = "training.trick.\(trick.id)"
-        name.accessibilityLabel = AndroidRichText.plain(CatalogText.text(trick.nameKey))
+        name.accessibilityLabel = AndroidRichText.plain(title)
         purchase.isAccessibilityElement = true
         purchase.accessibilityLabel = "PRO, \(CatalogText.ui("locked")), \(TrickCatalog.shared.unlockPrice)"
         applyHighlight(settings: settings, groupID: trick.groupID)
@@ -162,10 +165,13 @@ final class TrainingCatalogGroupCell: AppListCell {
     }
     required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
 
-    func configure(group: CatalogGroup, expanded: Bool, settings: AppSettings) {
+    func configure(group: CatalogGroup, expanded: Bool, settings: AppSettings, useHTML: Bool = true) {
         let palette = ThemePalette(settings: settings)
-        name.attributedText = AndroidRichText.attributed(CatalogText.text(group.nameKey),
-            font: AppTypography.font(.catalogGroup, settings: settings, traits: traitCollection, weight: 700), color: palette.text)
+        let title = CatalogText.text(group.nameKey)
+        let font = AppTypography.font(.catalogGroup, settings: settings, traits: traitCollection, weight: 700)
+        name.attributedText = useHTML
+            ? AndroidRichText.attributed(title, font: font, color: palette.text)
+            : AndroidRichText.inline(title, font: font, color: palette.text)
         icon.image = UIImage(named: group.iconName)?.withRenderingMode(.alwaysOriginal)
         indicator.image = AndroidImages.catalogIndicator(expanded: expanded, dark: palette.theme.isDark)
         classicBackground.image = palette.theme == .dark ? AndroidImages.darkCatalogGroup : AndroidImages.catalogGroup
@@ -173,7 +179,7 @@ final class TrainingCatalogGroupCell: AppListCell {
         surface.isHidden = palette.theme.isClassic
         surface.apply(settings: settings)
         applyHighlight(settings: settings, groupID: group.id)
-        accessibilityLabel = AndroidRichText.plain(CatalogText.text(group.nameKey))
+        accessibilityLabel = AndroidRichText.plain(title)
         accessibilityValue = CatalogText.ui(expanded ? "collapse_all" : "expand_all")
         accessibilityTraits = [.button, .header]
         accessibilityIdentifier = "training.group.\(group.id)"

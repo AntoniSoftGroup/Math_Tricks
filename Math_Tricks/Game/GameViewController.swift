@@ -29,7 +29,9 @@ final class GameViewController: ThemedViewController, AppBackHandling {
     private let headerInformation=UIStackView()
     private var headerBalance:NSLayoutConstraint?
     private let booleanSolution = BooleanSolutionLabel()
-    private let booleanSolutionScroll = AppScrollView()
+    private lazy var booleanInput = BooleanInputPanel(correction: booleanSolution) { [weak self] value in
+        self?.perform { session, now in try session.chooseBoolean(value, now: now) }
+    }
     private var expressionView: FittingMathExpressionView!
     private var expressionPanel = UIView()
     private var utility = UIStackView()
@@ -45,7 +47,6 @@ final class GameViewController: ThemedViewController, AppBackHandling {
     private let moveRow = AppDuoStackView()
     private var voice: AppButton!
     private var replayVoice: AppButton!
-    private var booleanProposal: AppLabel!
     private var layoutConstraints: [NSLayoutConstraint] = []
     private var layoutLandscape: Bool?
     private var layoutKeypadRight: Bool?
@@ -61,7 +62,6 @@ final class GameViewController: ThemedViewController, AppBackHandling {
     private var inputModes = UIStackView()
     private var digits = UIStackView()
     private var variants = UIStackView()
-    private var boolButtons = UIStackView()
     private var timerBar = AndroidGameProgressView()
     private var utilityWidths:[NSLayoutConstraint]=[]
     private var resultReadTask:Task<Void,Never>?
@@ -76,6 +76,10 @@ final class GameViewController: ThemedViewController, AppBackHandling {
     var usesCategoryColor: Bool {
         settings.gameCategoryColors == true
             || ((session?.configuration.mode ?? configuration?.mode) == .training && settings.tricksCategoryColors != false)
+    }
+    var isReadyForTimelyCategoryColor: Bool {
+        isVisible && expressionView?.isAnimatingNewExample == false
+            && inputModes.layer.animation(forKey: "inputModeChange") == nil
     }
     private var lastSpokenSignature: String?
 
@@ -93,13 +97,14 @@ final class GameViewController: ThemedViewController, AppBackHandling {
         let headerLeft=headerInformation;headerLeft.axis = .vertical;headerLeft.alignment = .leading
         levelLabel=label("",role:.headCount);status=label("",role:.headCount)
         headerLeft.addArrangedSubview(levelLabel);headerLeft.addArrangedSubview(status)
+        for panel in [digits, variants] { AppBidi.math(panel) }
         let hud=UIStackView();hud.axis = .horizontal;hud.alignment = .center;hud.spacing=8
         hud.addArrangedSubview(headerLeft)
         starImage.contentMode = .scaleAspectFit; starImage.isAccessibilityElement = true
         
         let starWidth=starImage.widthAnchor.constraint(equalToConstant:75),starHeight=starImage.heightAnchor.constraint(equalToConstant:30)
         starWidth.priority = .init(999);starHeight.priority = .init(999);NSLayoutConstraint.activate([starWidth,starHeight])
-        scoreLabel=label("",role:.score);scoreLabel.textAlignment = .left
+        scoreLabel=label("",role:.score);scoreLabel.textAlignment = AppBidi.leadingAlignment(in: view)
         scoreLabel.numberOfLines=1;scoreLabel.adjustsFontSizeToFitWidth=true;scoreLabel.minimumScaleFactor=0.5
         scoreLabel.setContentHuggingPriority(.defaultHigh,for:.horizontal)
         hud.addArrangedSubview(scoreLabel);hud.addArrangedSubview(starImage);header.replaceTitle(with:hud)
@@ -115,7 +120,7 @@ final class GameViewController: ThemedViewController, AppBackHandling {
         expressionView=FittingMathExpressionView(equation:equation,answer:answer);expressionView.fillsSurface=true
         expressionPanel.translatesAutoresizingMaskIntoConstraints=false;playing.addSubview(expressionPanel)
         expressionPanel.addSubview(expressionView)
-        coinLabel=label("—",role:.catalogTrick);coinLabel.textAlignment = .right
+        coinLabel=label("—",role:.catalogTrick);coinLabel.textAlignment = AppBidi.trailingAlignment(in: view)
         coins.axis = .horizontal;coins.alignment = .center;coins.spacing=4
         coinIcon.contentMode = .scaleAspectFit
         coins.addArrangedSubview(coinIcon);coins.addArrangedSubview(coinLabel)
@@ -148,30 +153,7 @@ final class GameViewController: ThemedViewController, AppBackHandling {
         inputModes.clipsToBounds = true
         digits.axis = .vertical;digits.distribution = .fillEqually;digits.spacing=0
         variants.axis = .vertical;variants.distribution = .fillEqually;variants.spacing=0
-        let boolPanel=UIStackView();boolPanel.axis = .vertical;boolPanel.distribution = .fillEqually
-        booleanProposal=label("",role:.expression);booleanProposal.textAlignment = .center
-        booleanProposal.numberOfLines=1;booleanProposal.adjustsFontSizeToFitWidth=true;booleanProposal.minimumScaleFactor=0.3
-        booleanProposal.isHidden=true;boolPanel.addArrangedSubview(booleanProposal)
-        booleanSolution.translatesAutoresizingMaskIntoConstraints = false; booleanSolutionScroll.addSubview(booleanSolution)
-        NSLayoutConstraint.activate([
-            booleanSolution.leadingAnchor.constraint(equalTo: booleanSolutionScroll.contentLayoutGuide.leadingAnchor, constant: 8),
-            booleanSolution.trailingAnchor.constraint(equalTo: booleanSolutionScroll.contentLayoutGuide.trailingAnchor, constant: -8),
-            booleanSolution.topAnchor.constraint(equalTo: booleanSolutionScroll.contentLayoutGuide.topAnchor, constant: 8),
-            booleanSolution.bottomAnchor.constraint(equalTo: booleanSolutionScroll.contentLayoutGuide.bottomAnchor, constant: -8),
-            booleanSolution.widthAnchor.constraint(equalTo: booleanSolutionScroll.frameLayoutGuide.widthAnchor, constant: -16)
-        ])
-        boolPanel.addArrangedSubview(booleanSolutionScroll); booleanSolutionScroll.isHidden = true
-        boolButtons.axis = .horizontal;boolButtons.distribution = .fillEqually
-        boolPanel.addArrangedSubview(boolButtons)
-        inputModes.addArrangedSubview(digits);inputModes.addArrangedSubview(variants);inputModes.addArrangedSubview(boolPanel)
-        boolPanel.tag=104
-        for value in [false,true] {
-            let key=button(CatalogText.ui(value ? "true":"false"),icon:value ? .correct:.incorrect,kind:.keypadIcon) { [weak self] in
-                self?.perform { session,now in try session.chooseBoolean(value,now:now) }
-            }
-            key.setContentInsets(UIEdgeInsets(top:2,left:4,bottom:2,right:4),minimumHeight:24)
-            boolButtons.addArrangedSubview(key)
-        }
+        for panel in [digits, variants, booleanInput] { inputModes.addArrangedSubview(panel) }
         hint=button("",icon:.hint,kind:.dialog) { [weak self] in self?.showSolution() }
         skip=button("",icon:.skip,kind:.dialog) { [weak self] in
             self?.perform { session,now in try session.skip(now:now);return GameMutation() }
@@ -241,6 +223,7 @@ final class GameViewController: ThemedViewController, AppBackHandling {
     }
     override func applyAppearance() {
         super.applyAppearance()
+        booleanInput.apply(settings: appearanceSettings)
         applyHeaderTextColors()
         coinLabel?.textColor = palette.text; coinIcon.tintColor = palette.accent
     }
@@ -367,8 +350,8 @@ final class GameViewController: ThemedViewController, AppBackHandling {
         headerInformation.axis=landscape ? .horizontal:.vertical
         headerInformation.distribution=landscape ? .fillEqually:.fill
         headerInformation.alignment=landscape ? .center:.leading
-        for item in [levelLabel,status] {item?.textAlignment=landscape ? .center:.left}
-        scoreLabel.textAlignment=landscape ? .center:.left
+        for item in [levelLabel,status] {item?.textAlignment=landscape ? .center:AppBidi.leadingAlignment(in: view)}
+        scoreLabel.textAlignment=landscape ? .center:AppBidi.leadingAlignment(in: view)
         headerBalance?.isActive=false
         headerBalance=headerInformation.widthAnchor.constraint(equalTo:scoreLabel.widthAnchor,multiplier:landscape ? 2:1)
         headerBalance?.priority = .init(999);headerBalance?.isActive = !scoreLabel.isHidden
@@ -770,6 +753,7 @@ final class GameViewController: ThemedViewController, AppBackHandling {
             resultScroll.isHidden = true
             resume.isHidden = true
             themedButtons.forEach { $0.isEnabled = false }
+            booleanInput.setButtonsEnabled(false, rejected: nil)
             return
         }
         applyHeaderTextColors()
@@ -795,7 +779,7 @@ final class GameViewController: ThemedViewController, AppBackHandling {
         if session.configuration.mode == .daily, let daily=data.snapshot?.daily {
             timerBar.setProgress(Float(min(1,Double(daily.solved)/Double(max(1,daily.target)))),animated:false)
         } else { timerBar.setProgress(Float(session.timerFraction), animated: false) }
-        let score = session.configuration.mode == .speed ? String(format:"%.1f",locale:Locale.current,session.resultValue) : String(session.score)
+        let score = session.configuration.mode == .speed ? String(format:"%.1f",locale:AppNumberNotation.locale,session.resultValue) : String(session.score)
         levelLabel.isHidden = session.configuration.mode == .speed
         scoreLabel.isHidden = session.configuration.mode == .daily
         headerBalance?.isActive = !scoreLabel.isHidden
@@ -813,7 +797,6 @@ final class GameViewController: ThemedViewController, AppBackHandling {
         equation.text=(speechMode==1 ? "":MathExpressionFormatter.text(session.example).replacingOccurrences(of:" ",with:""))+"="
         answer.text=session.input.isEmpty ? "?":session.input
         if session.inputMode == .boolean {answer.text=speechMode==1 ? "?":String(session.proposedAnswer)}
-        booleanProposal.text=String(session.proposedAnswer)
         expressionView.setNeedsLayout()
         expressionView.animateNewExample(id:"\(session.id):\(session.solved):\(session.skipsRemaining):\(session.example.signature)")
         voice.setIcon((settings.speechMode ?? 0)==0 ? .voiceOn:settings.speechMode==1 ? .voiceBoth:.voiceOff)
@@ -834,7 +817,7 @@ final class GameViewController: ThemedViewController, AppBackHandling {
 
         digits.isHidden = session.inputMode != .digits || session.isTerminal
         variants.isHidden = session.inputMode != .choices || session.isTerminal
-        inputModes.arrangedSubviews.first(where:{$0.tag==104})?.isHidden = session.inputMode != .boolean || session.isTerminal
+        booleanInput.isHidden = session.inputMode != .boolean || session.isTerminal
         hint.label.text = String(session.hintsRemaining); hint.accessibilityLabel=CatalogText.ui("hint")+" \(session.hintsRemaining)"; hint.isEnabled = session.hintsRemaining > 0; hint.isUserInteractionEnabled = enabled
         for (index,item) in [hint,skip].enumerated() {
             let count=index == 0 ? session.hintsRemaining:session.skipsRemaining
@@ -848,14 +831,10 @@ final class GameViewController: ThemedViewController, AppBackHandling {
             button.isEnabled = acceptsInput && !rejected
             button.label.text = rejected ? "×" : String(session.choices[index])
         }
-        for (index, button) in boolButtons.arrangedSubviews.enumerated() {
-            button.isUserInteractionEnabled = acceptsInput && session.rejectedBoolean != (index == 1)
-            (button as? AppButton)?.isEnabled = button.isUserInteractionEnabled
-        }
-        booleanSolutionScroll.isHidden = false
+        booleanInput.setButtonsEnabled(acceptsInput, rejected: session.rejectedBoolean)
         if booleanSolution.configure(example: session.example, settings: appearanceSettings,
                                      showing: session.inputMode == .boolean && session.rejectedBoolean != nil) {
-            booleanSolutionScroll.setContentOffset(.zero, animated: false)
+            booleanInput.resetCorrectionScroll()
         }
         move.isEnabled=true
     }

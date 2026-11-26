@@ -160,7 +160,7 @@ final class MultiplayerSetupViewController: ThemedViewController {
             defer { launching = false; update(data.snapshot) }
             do {
                 try await data.updateSettings(.gameInputMode(mode))
-                let ids = selected ? try await data.catalogProgress().filter { $0.selected && $0.unlocked }.map(\.id) : TrickCatalog.shared.tricks.filter { AppPurchases.shared.hasFullVersion || AppConstants.unlockAllLevels || $0.initiallyUnlocked }.map(\.id)
+                let ids = try await data.gameTrickIDs(selected: selected)
                 guard !ids.isEmpty else { throw ProgressError.invalidValue }
                 router?.show(.multiplayerGame(MultiplayerConfiguration(kind: kind, length: Int(progress.multiplayerLength), trickIDs: ids, selectedTricks: selected, inputMode: mode, progressGeneration: progress.generation)))
             } catch { showError(error) }

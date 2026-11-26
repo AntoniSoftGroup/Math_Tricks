@@ -1,6 +1,12 @@
 import UIKit
 import Combine
 
+private final class TimelyCategoryColorFrameTarget: NSObject {
+    weak var owner: AppRootViewController?
+    init(owner: AppRootViewController) { self.owner = owner }
+    @objc func frame(_ link: CADisplayLink) { owner?.updateTimelyCategoryColor(link) }
+}
+
 /// Like activity_main_host: changing screens and the shared banner are siblings.
 final class AppRootViewController: AppDuoViewController {
     private let themeBackground = ThemeBackgroundView()
@@ -17,6 +23,8 @@ final class AppRootViewController: AppDuoViewController {
     private var dailyObservations=Set<AnyCancellable>()
     private var startupTask: Task<Void, Never>?
     private var serviceStartLink: CADisplayLink?
+    private var timelyCategoryColorLink: CADisplayLink?
+    private var pendingTimelyCategoryColor: (controller: UIViewController, settings: AppSettings, requestedAt: CFTimeInterval)?
     private var sawMenuFrame = false
     private var servicesReady = false
     private let startupBegan = ProcessInfo.processInfo.systemUptime
@@ -24,7 +32,9 @@ final class AppRootViewController: AppDuoViewController {
     private let ageActivity = UIActivityIndicatorView(style: .large)
     private var ageStatusTask: Task<Void, Never>?
 
-    isolated deinit { startupTask?.cancel(); ageStatusTask?.cancel(); serviceStartLink?.invalidate() }
+    isolated deinit {
+        startupTask?.cancel(); ageStatusTask?.cancel(); serviceStartLink?.invalidate(); timelyCategoryColorLink?.invalidate()
+    }
 
     override func loadView() { view = AppDuoContentView() }
 
@@ -134,6 +144,7 @@ final class AppRootViewController: AppDuoViewController {
             .sink { [weak self] _ in
                 guard let self else { return }
                 self.screenNavigation.view.isUserInteractionEnabled = !CloudSync.shared.blocksInteraction
+                self.offerCloudConflict()
                 CloudSync.shared.offerCapacityWarning(from:self) { [weak self] in self?.router.showProgressFiles() }
             }
             .store(in: &dailyObservations)
@@ -166,15 +177,53 @@ final class AppRootViewController: AppDuoViewController {
         let picking = controller is ThemePickerViewController
         let savedSettings = data.snapshot?.settings ?? data.launchSettings
         let game = (controller as? GameViewController) ?? (controller as? SolutionViewController)?.game
-        let appearance = TrainingCatalogAppearance.settings(savedSettings, groupID: (controller as? ThemedViewController)?.catalogCategoryID, enabled: game?.usesCategoryColor)
+        let groupID = (controller as? ThemedViewController)?.catalogCategoryID
+        let appearance = TrainingCatalogAppearance.settings(savedSettings, groupID: groupID, enabled: game?.usesCategoryColor)
         let screenPalette = ThemePalette(settings: appearance)
-        themeBackground.apply(settings: appearance)
+        if let controller, groupID != nil, themeBackground.isChangingTimelyPalette(to: screenPalette),
+           ((controller as? GameViewController)?.usesCategoryColor == true
+                || (controller is RuleViewController && savedSettings.tricksCategoryColors != false)) {
+            scheduleTimelyCategoryColor(appearance, for: controller)
+        } else {
+            cancelTimelyCategoryColor()
+            themeBackground.apply(settings: appearance)
+        }
         updateBanner()
         themeBackground.setHostVisible(!picking && presentedViewController == nil)
         let barColor = screenPalette.systemBar
         ThemeColorTransition.apply(topSystemBar, color: barColor)
         ThemeColorTransition.apply(bottomSystemBar, color: barColor)
         if hasAppeared { startServices() }
+    }
+
+    private func scheduleTimelyCategoryColor(_ settings: AppSettings, for controller: UIViewController) {
+        if let pending = pendingTimelyCategoryColor, pending.controller === controller, pending.settings == settings { return }
+        pendingTimelyCategoryColor = (controller, settings, CACurrentMediaTime())
+        guard timelyCategoryColorLink == nil else { return }
+        let link = CADisplayLink(target: TimelyCategoryColorFrameTarget(owner: self), selector: #selector(TimelyCategoryColorFrameTarget.frame(_:)))
+        link.preferredFramesPerSecond = 30
+        link.add(to: .main, forMode: .common)
+        timelyCategoryColorLink = link
+    }
+
+    fileprivate func updateTimelyCategoryColor(_ link: CADisplayLink) {
+        guard let pending = pendingTimelyCategoryColor, screenNavigation.topViewController === pending.controller else {
+            cancelTimelyCategoryColor()
+            return
+        }
+        // The display link reports the previous frame. Wait until it contains the new content.
+        guard link.timestamp >= pending.requestedAt, screenNavigation.transitionCoordinator == nil,
+              pending.controller.viewIfLoaded?.window != nil else { return }
+        if let game = pending.controller as? GameViewController, !game.isReadyForTimelyCategoryColor { return }
+        if let rule = pending.controller as? RuleViewController, !rule.isReadyForTimelyCategoryColor(after: link.timestamp) { return }
+        cancelTimelyCategoryColor()
+        themeBackground.apply(settings: pending.settings)
+    }
+
+    private func cancelTimelyCategoryColor() {
+        timelyCategoryColorLink?.invalidate()
+        timelyCategoryColorLink = nil
+        pendingTimelyCategoryColor = nil
     }
 
     private func loadProgress() {
@@ -217,7 +266,7 @@ final class AppRootViewController: AppDuoViewController {
     @discardableResult
     private func updateCameraBand(for controller: UIViewController?) -> Bool {
         guard let content = view as? AppDuoContentView else { return false }
-        let multiplayer = controller is MultiplayerViewController
+        let multiplayer = controller is MultiplayerViewController || (controller as? CustomGameViewController)?.isMultiplayer == true
         let style: AppDuoContentView.CameraBandStyle = multiplayer
             ? (view.bounds.width > view.bounds.height ? .vertical : .horizontal) : .bottom
         guard content.cameraBandStyle != style else { return false }
@@ -226,7 +275,7 @@ final class AppRootViewController: AppDuoViewController {
     }
 
     private func startServices() {
-        guard hasAppeared, let settings = data.snapshot?.settings,
+        guard AppStoreRegion.allowsServices, hasAppeared, let settings = data.snapshot?.settings,
               AppAgeAssurance.shared.canContinue(settings: settings) else { return }
         guard servicesReady else {
             if serviceStartLink == nil {
@@ -239,8 +288,17 @@ final class AppRootViewController: AppDuoViewController {
         AppAnalytics.shared.configure()
         AppAdvertising.shared.start(from: self, settings: settings)
         let current = screenNavigation.topViewController
-        CloudSync.shared.activate(from:self,safeScreen:current is MainMenuViewController || current is SettingsViewController || current is CloudViewController)
+        let manualCloudScreen = current is CloudViewController
+        CloudSync.shared.activate(from:self,safeScreen:current is MainMenuViewController || current is SettingsViewController || manualCloudScreen || current is TrainingViewController,manualScreen:manualCloudScreen)
+        offerCloudConflict()
         CloudSync.shared.offerCapacityWarning(from:self) { [weak self] in self?.router.showProgressFiles() }
+    }
+
+    private func offerCloudConflict() {
+        guard let current = screenNavigation.topViewController,
+              current is MainMenuViewController || current is SettingsViewController || current is CloudViewController,
+              !current.isBeingDismissed, current.transitionCoordinator == nil else { return }
+        CloudConflictDialog.show(from: current, automatically: true)
     }
 
     @objc private func startServicesAfterMenuFrame() {

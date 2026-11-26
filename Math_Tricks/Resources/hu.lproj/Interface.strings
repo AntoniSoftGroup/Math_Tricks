@@ -1,6 +1,6 @@
 "all" = "Mind";
 "another_example" = "Másik példa";
-"apply_theme" = "Apply theme";
+"apply_theme" = "Téma alkalmazása";
 "archive_description" = "Mentsd vagy állítsd vissza az alkalmazás haladását, beállításait és gyakorlási előzményeit a Fájlokkal.";
 "archive_export" = "Mentés fájlba";
 "archive_final_confirm" = "Először helyi biztonsági másolat készül. Folytatod?";
@@ -158,8 +158,8 @@
 "rule_steps_coming_soon_short" = "Hamarosan: lépésről lépésre megoldás";
 "solution_insert_answer" = "Válasz beillesztése: %1$s";
 "solve_step_separately_fmt" = "Megoldás\nkülön:\n%s";
-"steps_height_decrease" = "Decrease hint panel height";
-"steps_height_increase" = "Increase hint panel height";
+"steps_height_decrease" = "A súgópanel magasságának csökkentése";
+"steps_height_increase" = "A súgópanel magasságának növelése";
 
 "solution_solve_all_btn" = "Összes megoldása: %d";
 "solution_next_step_btn" = "Következő lépés: %d";
@@ -170,6 +170,7 @@
 "cloud.accountChanged" = "A Apple / Google-fiók megváltozott. Minden fiók külön haladást tárol.";
 "cloud.accountHelp" = "Kapcsold össze a Google-t, hogy Androidon is elérd ezt a haladást. A helyi haladás offline is elérhető.";
 "cloud.appleLinked" = "Apple már össze van kapcsolva";
+"cloud.automaticSaveHelp" = "Aktív szinkronizálás esetén a haladásod automatikusan a felhőbe kerül, ha be vagy jelentkezve és van internetkapcsolatod.";
 "cloud.capacityTitle" = "Mentés fájlba";
 "cloud.capacityWarning" = "A felhőmentés majdnem megtelt. Ments biztonsági másolatot fájlba. A szinkronizálás folytatódik, amíg az adatok beleférnek.";
 "cloud.changed" = "A haladás megváltozott a szinkronizálás során. Próbáld újra.";
@@ -179,6 +180,7 @@
 "cloud.coins" = "Érmék";
 "cloud.comparisonHelp" = "A választás az érmeegyenleget az érmekkel feloldott tartalmakkal együtt őrzi meg. A rekordok, szintek és grafikonok egyesülnek. Az összes megoldott feladatnál a nagyobb érték számít. A napi haladás dátumfüggő; a lejárt sorozat visszaállítás után nullázódhat.";
 "cloud.conflict" = "Az érmeegyenlegek ütköznek. Válaszd ki a megtartandó haladást.";
+"cloud.conflictPaused" = "A szinkronizálás szünetel";
 "cloud.connecting" = "Csatlakozás a Apple / Google szolgáltatáshoz…";
 "cloud.deleteAccount" = "Felhőfiók törlése";
 "cloud.deleteConfirm" = "Törlöd ezt a fiókot és a felhőben tárolt haladását? Meg kell erősítened a bejelentkezést. Az eszközön lévő haladás megmarad.";
@@ -201,6 +203,7 @@
 "cloud.guest" = "Felhőfiók: nincs bejelentkezve";
 "cloud.invalid" = "A mentés ellenőrzése sikertelen. A helyi haladás megmaradt.";
 "cloud.later" = "Később";
+"cloud.dontShowAgain" = "Ne jelenjen meg újra";
 "cloud.linkApple" = "Apple összekapcsolása";
 "cloud.linkConfirm" = "Összekapcsolod az Apple-t és a Google-t egy fiókkal? A bejelentkezési adataik, az e-mail-címeket is beleértve, ugyanahhoz a haladáshoz lesznek társítva.";
 "cloud.linkGoogle" = "Google összekapcsolása";
@@ -209,10 +212,24 @@
 "cloud.linkedElsewhere" = "Ez a bejelentkezési mód másik fiókhoz tartozik. Annak haladása nem változott.";
 "cloud.local" = "A telefonon";
 "cloud.localOnlyDetails" = "A felhő az 1–10. szint részleteit és a 100. szintig az összesítéseket tárolja. A többi statisztika ezen az eszközön marad. A méretkorlát túllépésekor a felhőmásolat nem frissül tovább. Ments teljes másolatot fájlba.";
+"cloud.manualRestoreHelp" = "A „%1$@” a felhőmentésre cseréli az ezen az eszközön lévő haladást. Akkor használd, ha vissza szeretnéd állítani a mentett haladást, például az alkalmazás újratelepítése után.";
+"cloud.manualSaveHelp" = "A „%1$@” kézi mentést indít, ha a legfrissebb haladásodat azonnal a felhőbe szeretnéd küldeni.";
 "cloud.maxLevel" = "Legmagasabb feloldott szint";
 "cloud.missing" = "Ehhez a fiókhoz még nincs felhőbeli biztonsági mentés";
+"cloud.missingKnownBackup" = "A korábbi felhőbeli mentés hiányzik. Az automatikus feltöltés szünetel.";
 "cloud.paused" = "Az automatikus szinkronizálás szünetel a felhőbe mentésig vagy onnan visszaállításig.";
+"cloud.progressHelp" = "Probléma a haladással";
+"cloud.progressHelpConnection" = "Ellenőrizd az internetkapcsolatot, majd próbáld újra.";
+"cloud.progressHelpBackup" = "Ellenőrizd, hogy a megfelelő felhőfiókba jelentkeztél-e be. Visszaállítás előtt mentsd fájlba a jelenlegi haladásod másolatát.";
 "cloud.pending" = "A helyi módosítások szinkronizálásra várnak";
+"cloud.progressHelpCreate" = "Ha ez a megfelelő fiók, válaszd a „%1$@” lehetőséget felhőmentés készítéséhez. Ha már volt mentésed, jelentkezz be a korábban használt fiókba.";
+"cloud.progressHelpCustom" = "Az eszközön lévő egyéni képletek vagy gyakorlójátékok eltérnek a felhőben tároltaktól. Hasonlítsd össze a két listát, és válaszd ki, melyik készletet tartod meg.";
+"cloud.progressHelpExport" = "Ments biztonsági másolatot fájlba, hogy a teljes haladásod megmaradjon.";
+"cloud.progressHelpFilePaused" = "Egy mentési fájl felülírta az eszközön tárolt haladást.";
+"cloud.progressHelpRecover" = "Ellenőrizd, melyik felhőfiókot használod. Ha a mentés továbbra sem érhető el, mentsd fájlba az eszközön lévő haladást, vagy állíts vissza egy megbízható fájlmentést.";
+"cloud.progressHelpResetPaused" = "A haladás csak ezen az eszközön lett visszaállítva alaphelyzetbe.";
+"cloud.progressHelpResume" = "Az automatikus szinkronizálás folytatásához válaszd a „%1$@” vagy a „%2$@” lehetőséget a felhőben tárolt haladásnál. Visszaállítás előtt mentsd fájlba az eszközön lévő haladást.";
+"cloud.progressHelpWallet" = "Az érmeegyenleg vagy az érmékkel feloldott trükkök eltérnek ezen az eszközön és a felhőben. Hasonlítsd össze a két verziót, és válaszd ki, melyik egyenleget és feloldásokat tartod meg.";
 "cloud.providerLinked" = "%@ már össze van kapcsolva";
 "cloud.remote" = "A felhőben";
 "cloud.reset" = "Minden haladás törlése";
@@ -253,3 +270,10 @@
 "pro.verification_error" = "Nem sikerült ellenőrizni a vásárlásodat. Próbáld visszaállítani a vásárlásokat.";
 "pro.error" = "Nem sikerült teljesíteni a kérést. Ellenőrizd az internetkapcsolatot, és próbáld újra.";
 "pro.not_found" = "Ehhez az Apple-fiókhoz nem található teljesverzió-vásárlás.";
+
+"quick_hint" = "Rövid segítség";
+"solution_step_by_step" = "Megoldási séma lépésről lépésre";
+"accessibility_zoom_in" = "Nagyítás";
+"accessibility_zoom_out" = "Kicsinyítés";
+"accessibility_toggle_keyboard" = "Billentyűzet megjelenítése vagy elrejtése";
+"cloud.resolve" = "Haladás kiválasztása";

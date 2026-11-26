@@ -48,7 +48,7 @@
 "option_theme" = "Estilo";
 "play_day_streak" = "Jugar Racha Diaria\n(desde notificación)";
 "privacy_policy" = "Política de privacidad";
-"reset_score" = "Reset score";
+"reset_score" = "Restablecer puntuación";
 "settings" = "Configuración";
 "streak_shield_progress" = "Seguro: %1$lld/7 días";
 "streak_shield_ready" = "Seguros: %1$lld";

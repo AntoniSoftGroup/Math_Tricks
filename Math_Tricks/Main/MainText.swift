@@ -6,12 +6,12 @@ nonisolated enum MainText {
     }
     static func richFormat(_ key:String,_ value:String)->String {
         let format=NSLocalizedString(key,tableName:"MainRich",bundle:.main,value:text(key),comment:"")
-        return String(format:format,locale:Locale.current,value)
+        return AppBidi.format(format, arguments: [value])
     }
     static func count(_ key: String, _ number: Int64) -> String {
-        String(format: text(key), locale: Locale.current, number)
+        String(format: text(key), locale: AppNumberNotation.locale, number)
     }
     static func format(_ key: String, _ value: String) -> String {
-        String(format: text(key), locale: Locale.current, value)
+        AppBidi.format(text(key), arguments: [value])
     }
 }

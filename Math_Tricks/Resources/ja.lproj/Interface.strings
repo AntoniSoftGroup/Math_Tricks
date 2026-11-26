@@ -1,6 +1,6 @@
 "all" = "すべて";
 "another_example" = "別の例題";
-"apply_theme" = "Apply theme";
+"apply_theme" = "テーマを適用";
 "archive_description" = "「ファイル」でこのアプリの進捗、設定、練習履歴を保存または復元できます。";
 "archive_export" = "バックアップをファイルに保存";
 "archive_final_confirm" = "最初に端末内にバックアップを作成します。続けますか？";
@@ -158,8 +158,8 @@
 "rule_steps_coming_soon_short" = "近日公開: ステップバイステップ解説";
 "solution_insert_answer" = "答えを入力: %1$s";
 "solve_step_separately_fmt" = "個別に\n解く:\n%s";
-"steps_height_decrease" = "Decrease hint panel height";
-"steps_height_increase" = "Increase hint panel height";
+"steps_height_decrease" = "ヒントパネルの高さを下げる";
+"steps_height_increase" = "ヒントパネルの高さを上げる";
 
 "solution_solve_all_btn" = "すべて解く: %d";
 "solution_next_step_btn" = "次のステップ: %d";
@@ -170,6 +170,7 @@
 "cloud.accountChanged" = "Apple / Google アカウントが変更されました。進行状況はアカウントごとに保存されます。";
 "cloud.accountHelp" = "Googleを連携すると、この進行状況をAndroidで利用できます。端末内の進行状況はオフラインでも利用できます。";
 "cloud.appleLinked" = "Appleは連携済み";
+"cloud.automaticSaveHelp" = "同期が有効なときは、ログインしてインターネットに接続していれば、進行状況が自動的にクラウドに保存されます。";
 "cloud.capacityTitle" = "バックアップをファイルに保存";
 "cloud.capacityWarning" = "クラウドバックアップの容量が残りわずかです。ファイルにバックアップを保存してください。データが容量内に収まる間は同期を続けます。";
 "cloud.changed" = "同期中に進行状況が変更されました。もう一度お試しください。";
@@ -179,6 +180,7 @@
 "cloud.coins" = "コイン";
 "cloud.comparisonHelp" = "選択したコイン残高とコインによる解放内容を一緒に保持します。記録、レベル、グラフは統合されます。解いた問題の合計は大きい値を採用します。日々の進捗は日付に従うため、期限切れの連続記録は復元後にリセットされる場合があります。";
 "cloud.conflict" = "コイン残高が競合しています。保持する進行状況を選択してください。";
+"cloud.conflictPaused" = "同期は一時停止中です";
 "cloud.connecting" = "Apple / Google に接続中…";
 "cloud.deleteAccount" = "クラウドアカウントを削除";
 "cloud.deleteConfirm" = "このアカウントとクラウドの進行状況を削除しますか？ログインの再確認が必要です。この端末の進行状況は残ります。";
@@ -201,6 +203,7 @@
 "cloud.guest" = "クラウドアカウント：未ログイン";
 "cloud.invalid" = "バックアップの検証に失敗しました。端末の進行状況は保持されました。";
 "cloud.later" = "後で";
+"cloud.dontShowAgain" = "今後表示しない";
 "cloud.linkApple" = "Appleを連携";
 "cloud.linkConfirm" = "AppleとGoogleを同じアカウントに連携しますか？メールアドレスを含むログイン情報が、同じ進行状況に関連付けられます。";
 "cloud.linkGoogle" = "Googleを連携";
@@ -209,10 +212,24 @@
 "cloud.linkedElsewhere" = "このログイン方法は別のアカウントに連携されています。そのアカウントの進行状況は変更されていません。";
 "cloud.local" = "端末内";
 "cloud.localOnlyDetails" = "クラウドにはレベル1〜10の詳細とレベル100までの集計が保存されます。それ以外の統計はこの端末に残ります。容量の上限を超えるとクラウドの更新が停止します。完全なバックアップをファイルに保存してください。";
+"cloud.manualRestoreHelp" = "「%1$@」は、この端末の進行状況をクラウドのバックアップで置き換えます。アプリを再インストールした後など、保存済みの進行状況を取り戻したいときに使います。";
+"cloud.manualSaveHelp" = "最新の進行状況をすぐにクラウドに反映したいときは、「%1$@」で手動保存を開始できます。";
 "cloud.maxLevel" = "解放済みの最高レベル";
 "cloud.missing" = "このアカウントにはまだクラウドバックアップがありません";
+"cloud.missingKnownBackup" = "以前のクラウドバックアップが見つかりません。自動アップロードを停止しています。";
 "cloud.paused" = "クラウドへの保存または復元まで自動同期は停止します。";
+"cloud.progressHelp" = "進行状況の問題";
+"cloud.progressHelpConnection" = "インターネット接続を確認して、もう一度お試しください。";
+"cloud.progressHelpBackup" = "正しいクラウドアカウントにサインインしているか確認してください。復元する前に、現在の進行状況のコピーをファイルに保存してください。";
 "cloud.pending" = "端末の変更は同期を待っています";
+"cloud.progressHelpCreate" = "正しいアカウントを使用している場合は、「%1$@」を選んでクラウドにバックアップを作成してください。以前バックアップを作成した場合は、そのとき使ったアカウントでログインしてください。";
+"cloud.progressHelpCustom" = "この端末のカスタム数式や練習ゲームは、クラウドにあるものと異なります。両方の一覧を比較し、残すセットを選んでください。";
+"cloud.progressHelpExport" = "進行状況の完全なコピーを残すため、バックアップをファイルに保存してください。";
+"cloud.progressHelpFilePaused" = "この端末の進行状況がバックアップファイルの内容に置き換わりました。";
+"cloud.progressHelpRecover" = "使用中のクラウドアカウントを確認してください。バックアップを利用できない場合は、この端末の進行状況をファイルに保存するか、信頼できるバックアップファイルから復元してください。";
+"cloud.progressHelpResetPaused" = "進行状況をリセットしたのはこの端末だけです。";
+"cloud.progressHelpResume" = "自動同期を再開するには、クラウドの進行状況で「%1$@」または「%2$@」を選んでください。復元前に、この端末の進行状況のコピーをファイルに保存してください。";
+"cloud.progressHelpWallet" = "この端末とクラウドで、コイン残高やコインで解放したテクニックが異なります。両方を比較し、残す残高と解放済みテクニックを選んでください。";
 "cloud.providerLinked" = "%@は連携済み";
 "cloud.remote" = "クラウド内";
 "cloud.reset" = "すべての進捗をリセット";
@@ -253,3 +270,10 @@
 "pro.verification_error" = "購入を確認できませんでした。購入の復元をお試しください。";
 "pro.error" = "リクエストを完了できませんでした。インターネット接続を確認して、もう一度お試しください。";
 "pro.not_found" = "このApple Accountでは完全版の購入が見つかりませんでした。";
+
+"quick_hint" = "簡単なヒント";
+"solution_step_by_step" = "ステップごとの解法図";
+"accessibility_zoom_in" = "拡大";
+"accessibility_zoom_out" = "縮小";
+"accessibility_toggle_keyboard" = "キーボードの表示・非表示";
+"cloud.resolve" = "進行状況を選択";

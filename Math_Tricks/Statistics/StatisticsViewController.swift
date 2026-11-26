@@ -11,12 +11,14 @@ final class StatisticsViewController: ThemedViewController, UITableViewDataSourc
     private let filter: StatisticsFilter
     private let section: Int
     private var selectedInput: GameInputMode
+    private var selectedSource: StatisticsSource
     private var statistics: PracticeStatistics?
     private var preparedStatistics: PracticeStatistics?
     private var rows: [Row] = []
     private let table = AppTableView(frame: .zero, style: .plain)
     private var statisticsTitle:AppLabel!
     private var inputButton: UIButton!
+    private var sourceButton: UIButton?
     private let inputCard=UIView()
     private var inputCaption:UILabel!
     private let column=ResultUI.stack(.vertical)
@@ -50,10 +52,12 @@ final class StatisticsViewController: ThemedViewController, UITableViewDataSourc
     private var selections: [LevelSelection] = []
     private var sort = 0
     private var readTask: Task<Void, Never>?
-    init(filter: StatisticsFilter = .all, section: Int? = nil, input: GameInputMode? = nil, router: AppRouter, data: AppDataStore) {
+    init(filter: StatisticsFilter = .all, section: Int? = nil, input: GameInputMode? = nil,
+         source: StatisticsSource = .all, router: AppRouter, data: AppDataStore) {
         self.filter = filter
         self.section = section ?? (filter == .all ? 0 : { if case .trick = filter { return 2 }; return 1 }())
         selectedInput = input ?? data.snapshot?.settings.gameInputMode ?? .digits
+        selectedSource = source
         super.init(title: Self.sectionTitle(self.section), router: router, data: data)
     }
     required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
@@ -72,6 +76,16 @@ final class StatisticsViewController: ThemedViewController, UITableViewDataSourc
         ResultUI.pin(column,in:body)
         statisticsTitle=label(Self.sectionTitle(section),role:.settingsTitle);header.replaceTitle(with:statisticsTitle)
         let palette=ResultPalette(settings)
+        if filter == .all {
+            let source = UIButton(type: .system)
+            source.contentHorizontalAlignment = .leading
+            source.accessibilityIdentifier = "statistics.source"
+            source.accessibilityLabel = TrainingText.text("ct_stats_source")
+            source.addAction(UIAction { [weak self] _ in self?.selectSource() }, for: .touchUpInside)
+            source.heightAnchor.constraint(greaterThanOrEqualToConstant: AppMetrics.minimumTouchSize).isActive = true
+            sourceButton = source
+            column.addArrangedSubview(source)
+        }
         let input=ResultUI.stack(.vertical,spacing:0)
         inputCaption=ResultUI.label(ResultText.text("statistics_input_type"),size:14,settings:settings,color:palette.secondary)
         input.addArrangedSubview(inputCaption)
@@ -146,6 +160,7 @@ final class StatisticsViewController: ThemedViewController, UITableViewDataSourc
         statisticsTitle.textColor=ThemePalette(settings:settings).theme == .light ? .white:palette.primary
         inputCaption.textColor=palette.secondary
         inputCaption.font=ResultUI.font(14,settings:settings)
+        updateSourceAppearance()
         for key in [clearButton,shareButton,pagePrevious,pageNext,sortButton,sizeButton] {
             if let key {ResultUI.applyButton(key,settings:settings,size:key === clearButton ? 11:(key === sortButton || key === sizeButton) ? 10:14)}
         }
@@ -174,7 +189,7 @@ final class StatisticsViewController: ThemedViewController, UITableViewDataSourc
         if landscape {
             accessory.addArrangedSubview(inputCard)
             inputWidth=inputCard.widthAnchor.constraint(equalToConstant:max(140,min(300,view.bounds.width*0.32)-28));inputWidth?.isActive=true
-        } else {column.insertArrangedSubview(inputCard,at:0)}
+        } else {column.insertArrangedSubview(inputCard,at:sourceButton == nil ? 0 : 1)}
         if let clearButton {clearButton.removeFromSuperview();accessory.addArrangedSubview(clearButton)}
         header.setAccessoryView(accessory)
         controls.axis=landscape ? .horizontal:.vertical;controls.alignment = .fill
@@ -199,6 +214,24 @@ final class StatisticsViewController: ThemedViewController, UITableViewDataSourc
         configuration.titleTextAttributesTransformer=UIConfigurationTextAttributesTransformer{[settings] incoming in var value=incoming;value.font=ResultUI.font(18,settings:settings);return value}
         inputButton.configuration=configuration
     }
+    private func updateSourceAppearance() {
+        guard let sourceButton else { return }
+        let title = TrainingText.text(selectedSource.titleKey)
+        var configuration = UIButton.Configuration.plain()
+        configuration.title = title
+        configuration.image = UIImage(systemName: "chevron.down")
+        configuration.imagePlacement = .trailing
+        configuration.imagePadding = 12
+        configuration.contentInsets = .init(top: 6, leading: 16, bottom: 6, trailing: 16)
+        configuration.baseForegroundColor = ResultPalette(settings).primary
+        configuration.titleTextAttributesTransformer = UIConfigurationTextAttributesTransformer { [settings] incoming in
+            var attributes = incoming
+            attributes.font = ResultUI.font(16, settings: settings)
+            return attributes
+        }
+        sourceButton.configuration = configuration
+        sourceButton.accessibilityValue = title
+    }
     private func load() {
         readTask?.cancel(); readTask = Task { [weak self] in
             guard let self else { return }
@@ -208,11 +241,12 @@ final class StatisticsViewController: ThemedViewController, UITableViewDataSourc
     }
     private var sessionOnly: Bool { if case .session = filter { return true }; if case .example = filter { return true }; return false }
     private func accepts(_ record: ImportedPracticeRecord) -> Bool {
-        switch filter { case .all: return true; case .session: return false; case .trick(let id): return record.trickID == id; case .example(let id): return record.id == id }
+        guard selectedSource.includes(record) else { return false }
+        switch filter { case .all: return true; case .session: return false; case .trick(let id): return record.trickID == id; case .example(let id): return record.id == id; case .customFormula(let id): return record.formulaKey?.hasPrefix(id + ":") == true }
     }
     private func updateSelections(_ statistics: PracticeStatistics) {
-        let levels = Set(statistics.filtered(filter, input: selectedInput).map { $0.attempt.level })
-        let imported = statistics.importedDetails.filter { accepts($0) && $0.trickID != nil && $0.matches(input: selectedInput, levels: nil) }
+        let levels = Set(statistics.filtered(filter, input: selectedInput, source: selectedSource).map { $0.attempt.level })
+        let imported = statistics.importedDetails.filter { accepts($0) && $0.isTrickRecord && $0.matches(input: selectedInput, levels: nil) }
         var values = levels.map { LevelSelection(first: $0, range: false) }
         values += Set(levels.map { ($0 - 1) / 10 * 10 + 1 }).map { LevelSelection(first: $0, range: true) }
         values += imported.compactMap { record in record.level.map { LevelSelection(first: $0, range: record.completeRange) } }
@@ -231,15 +265,15 @@ final class StatisticsViewController: ThemedViewController, UITableViewDataSourc
         updateInputAppearance()
         if [2,4].contains(section) { updateSelections(statistics) }
         let selectedLevels = [2,4].contains(section) && !sessionOnly ? levelSelection.levels : nil
-        let entries = statistics.filtered(filter, input: selectedInput, levels: selectedLevels)
+        let entries = statistics.filtered(filter, input: selectedInput, levels: selectedLevels, source: selectedSource)
         let source = selectedLevels != nil && !levelSelection.range ? statistics.importedDetails.filter { !$0.completeRange } : statistics.imported
         let retained = source.filter { accepts($0) && $0.matches(input: selectedInput, levels: selectedLevels) }
-        let total = PracticeAggregate(id: "all", entries: entries, imported: retained.filter { $0.trickID != nil })
+        let total = PracticeAggregate(id: "all", entries: entries, imported: retained.filter { $0.isTrickRecord })
         summary.text = "\(CatalogText.ui("solved")): \(total.solved) · \(CatalogText.ui("independent")): \(total.independentCount)\n\(CatalogText.ui("errors")): \(total.errors) · \(CatalogText.ui("average")): \(time(total.average))"
         func aggregate(_ examples: Bool) -> [PracticeAggregate] {
             let current = examples ? PracticeStatistics.examples(entries).filter { $0.best != nil } : PracticeStatistics.tricks(entries)
             var combined = Dictionary(uniqueKeysWithValues: current.map { ($0.id, $0) })
-            for (id, records) in Dictionary(grouping: retained.filter { examples ? $0.expression != nil : $0.trickID != nil }, by: \.id) {
+            for (id, records) in Dictionary(grouping: retained.filter { examples ? $0.expression != nil : $0.isTrickRecord }, by: \.id) {
                 var value = combined[id] ?? PracticeAggregate(id: id, entries: [],trickRecord:!examples); value.imported += records; combined[id] = value
             }
             return Array(combined.values)
@@ -264,7 +298,9 @@ final class StatisticsViewController: ThemedViewController, UITableViewDataSourc
                 values.sort {
                     if section == 3 || sort == 2 { return $0.best == $1.best ? $0.id < $1.id : ($0.best ?? 0) > ($1.best ?? 0) }
                     if sort == 1 { return $0.best == $1.best ? $0.id < $1.id : ($0.best ?? .greatestFiniteMagnitude) < ($1.best ?? .greatestFiniteMagnitude) }
-                    return examples ? $0.id.localizedCaseInsensitiveCompare($1.id) == .orderedAscending : (Int($0.id) ?? 0) < (Int($1.id) ?? 0)
+                    if examples { return exampleName($0).localizedCaseInsensitiveCompare(exampleName($1)) == .orderedAscending }
+                    let a = Int($0.id) ?? Int.max, b = Int($1.id) ?? Int.max
+                    return a == b ? trickName($0).localizedCaseInsensitiveCompare(trickName($1)) == .orderedAscending : a < b
                 }
                 if section == 3 { values = Array(values.filter { $0.best != nil }.prefix(5)) }
                 rows = (section == 3 && !values.isEmpty ? [.heading(ResultText.text("example_statistics_slow"))] : []) + values.map { examples ? Row.example($0) : Row.aggregate($0) }
@@ -292,6 +328,18 @@ final class StatisticsViewController: ThemedViewController, UITableViewDataSourc
     private func selectInput() {
         choose(title: CatalogText.ui("change_input"), values: ["example_statistics_keyboard","example_statistics_choices","example_statistics_boolean"].map(ResultText.text),current:selectedInput.rawValue,anchor:inputButton) { [weak self] index in
             self?.selectedInput = GameInputMode(rawValue: index) ?? .digits; self?.page = 0; self?.rebuild()
+        }
+    }
+    private func selectSource() {
+        let sources = StatisticsSource.allCases
+        choose(title: TrainingText.text("ct_stats_source"), values: sources.map { TrainingText.text($0.titleKey) },
+               current: sources.firstIndex(of: selectedSource) ?? 0, anchor: sourceButton) { [weak self] index in
+            guard let self, selectedSource != sources[index] else { return }
+            selectedSource = sources[index]
+            page = 0
+            updateSourceAppearance()
+            rebuild()
+            table.setContentOffset(.zero, animated: false)
         }
     }
     private func selectLevel() {
@@ -349,14 +397,14 @@ final class StatisticsViewController: ThemedViewController, UITableViewDataSourc
         }
     }
     private func exampleName(_ aggregate:PracticeAggregate)->String {aggregate.entries.first.map{MathExpressionFormatter.text($0.attempt.example)} ?? aggregate.imported.first?.expression?.replacingOccurrences(of:"*",with:"×").replacingOccurrences(of:"/",with:"÷") ?? ""}
-    private func trickName(_ aggregate:PracticeAggregate)->String {(aggregate.entries.first.map{$0.attempt.example.trickID} ?? aggregate.imported.first?.trickID).flatMap{TrickCatalog.shared.trick($0)}.map{AndroidRichText.plain(CatalogText.text($0.nameKey))} ?? ""}
+    private func trickName(_ aggregate:PracticeAggregate)->String {if let caption = aggregate.imported.first?.formulaCaption { return caption }; return (aggregate.entries.first.map{$0.attempt.example.trickID} ?? aggregate.imported.first?.trickID).flatMap{TrickCatalog.shared.trick($0)}.map{AndroidRichText.plain(CatalogText.text($0.nameKey))} ?? ""}
     func tableView(_ tableView:UITableView,didSelectRowAt indexPath:IndexPath) {
         tableView.deselectRow(at:indexPath,animated:false)
         let index=page*effectivePageSize+indexPath.row
         guard rows.indices.contains(index) else { return }
         switch rows[index] {
         case .heading,.text:break
-        case .link(let section):router?.show(.statisticsList(section,selectedInput))
+        case .link(let section):router?.show(.statisticsList(section,selectedInput,selectedSource))
         case .entry(let entry):resultDetails.show(SessionResultQuestion(attempts:[entry.attempt]),settings:settings)
         case .example(let aggregate):
             showMetrics(title:exampleName(aggregate),metrics:[ResultMetric(value:ResultText.time(aggregate.first),caption:ResultText.text("results_first_time")),ResultMetric(value:ResultText.time(aggregate.best),caption:ResultText.text("results_share_best_time"))])
@@ -373,7 +421,7 @@ final class StatisticsViewController: ThemedViewController, UITableViewDataSourc
     private func rebuildOverview(total:PracticeAggregate,examples:[PracticeAggregate]) {
         overviewCards.arrangedSubviews.forEach{overviewCards.removeArrangedSubview($0);$0.removeFromSuperview()}
         overviewActions.arrangedSubviews.forEach{overviewActions.removeArrangedSubview($0);$0.removeFromSuperview()}
-        let clean=total.attempts==0 ? "—":ResultText.format("example_statistics_clean_value",Int64(total.independentCount),String(format:"%.1f",locale:Locale.current,100*Double(total.independentCount)/Double(total.attempts)))
+        let clean=total.attempts==0 ? "—":ResultText.format("example_statistics_clean_value",Int64(total.independentCount),String(format:"%.1f",locale:AppNumberNotation.locale,100*Double(total.independentCount)/Double(total.attempts)))
         let improved=examples.filter{($0.first ?? 0)>($0.best ?? .greatestFiniteMagnitude)}.count
         let values=[String(total.solved),String(examples.count),clean,ResultText.time(total.average),ResultText.duration(total.totalTime),String(improved),String(total.attempts),String(total.errors),String(total.hints),String(total.skipped)]
         let names=["example_statistics_solved","example_statistics_unique","example_statistics_clean","example_statistics_average","example_statistics_practice","example_statistics_improvements","statistics_attempts_card","results_trick_errors_label","results_trick_hints_label","results_trick_skipped_label"]
@@ -381,7 +429,7 @@ final class StatisticsViewController: ThemedViewController, UITableViewDataSourc
         overviewCards.addArrangedSubview(ResultUI.label(ResultText.text("example_statistics_counts_note"),size:12,settings:settings,color:ResultPalette(settings).secondary))
         let items:[(Int,AppIcon)]=[(4,.recommendTricks),(3,.recommendExamples),(2,.statisticsTricks),(1,.statisticsExamples)]
         for (section,icon) in items {
-            let key=ResultUI.button(Self.sectionTitle(section),icon:icon,settings:settings){[weak self] in guard let self else{return};router?.show(.statisticsList(section,selectedInput))}
+            let key=ResultUI.button(Self.sectionTitle(section),icon:icon,settings:settings){[weak self] in guard let self else{return};router?.show(.statisticsList(section,selectedInput,selectedSource))}
             overviewActions.addArrangedSubview(key)
         }
         if landscape != true {overviewCards.addArrangedSubview(overviewActions)}

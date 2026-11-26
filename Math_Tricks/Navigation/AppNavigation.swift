@@ -8,7 +8,7 @@ enum MainMetric: String, Equatable { case totalSolved, dailyStreak }
 
 enum AppRoute: Equatable {
     case gameLeaderboard(GameMode,selected:Bool),difficultyLeaderboard,byHeartLeaderboard,trainingLeaderboard
-    case statisticsList(Int, GameInputMode)
+    case statisticsList(Int, GameInputMode, StatisticsSource)
     case statisticEntries(StatisticsFilter, GameInputMode? = nil)
     case gameGraph(GameMode, selected: Bool)
     case nestedSolution(MathExample)
@@ -59,7 +59,7 @@ enum AppRoute: Equatable {
         case .byHeartLevels, .byHeartExamples: return MainText.text("activity_main_b_by_heart")
         case .multiplicationTable: return CatalogText.ui("multiplication_table")
         case .byHeart: return MainText.text("activity_main_b_by_heart")
-        case .cloud: return CloudText.text("title")
+        case .cloud: return CloudText.text(AppStoreRegion.isMainlandChina ? "filesTitle" : "title")
         case .fontSize: return CatalogText.ui("font_size")
         case .numpad: return CatalogText.ui("numpad")
         case .settings: return MainText.text("settings")
@@ -159,7 +159,8 @@ final class AppRouter {
 
     func show(_ route: AppRoute) {
         screenPresentationTask?.cancel(); screenPresentationTask = nil
-        if let destination = route.gameCenterDestination,let presenter = navigationController?.topViewController {
+        if let destination = route.gameCenterDestination {
+            guard AppStoreRegion.allowsServices, let presenter = navigationController?.topViewController else { return }
             AppGameCenter.shared.show(destination,from:presenter,data:data);return
         }
         if route == .daily { startDailyPractice(); return }
@@ -206,6 +207,11 @@ final class AppRouter {
         }
     }
 
+    func pushTrainingScreen(_ screen: UIViewController) {
+        guard let navigationController, navigationController.transitionCoordinator == nil else { return }
+        navigationController.pushViewController(screen, animated: false)
+    }
+
     func showProPurchase() {
         guard let main = navigationController?.viewControllers.first as? MainMenuViewController else { return }
         show(.main)
@@ -225,14 +231,25 @@ final class AppRouter {
             do {
                 try await data.refreshDailyProgress()
                 guard let source,navigationController.topViewController === source,let state=data.snapshot else{return}
-                if state.daily.solved>=state.daily.target {
-                    source.present(AppDialogViewController(title:AppRoute.daily.title,message:CatalogText.ui("daily_complete"),actions:[.init(title:MainText.text("ok"),handler:{})],data:data),animated:false);return
+                if DailyCustomPractice.selected && AppPurchases.shared.hasPremium {
+                    let examples = try DailyCustomPractice.examples()
+                    guard !examples.isEmpty else {
+                        source.present(AppDialogViewController(title: AppRoute.daily.title, message: TrainingText.text("ct_no_selection"),
+                            actions: [.init(title: MainText.text("ok"), handler: {})], data: data), animated: false); return
+                    }
+                    var game = TrainingGame(); game.name = TrainingText.text("ct_custom"); game.mode = 2
+                    game.target = state.daily.solved >= state.daily.target ? state.daily.target : max(1, Int(Int64(state.daily.target) - state.daily.solved))
+                    game.startLevel = (state.settings.dailyReminder ?? DailyReminderSettings()).difficulty
+                    game.perLevel = 10000; game.hints = 9; game.skips = 9
+                    game.hintsPerLevel = 0; game.skipsPerLevel = 0
+                    pushTrainingScreen(CustomGameViewController(game: game, examples: examples, multiplayer: false, router: self, data: data, dailyPractice: true))
+                    return
                 }
                 let ids=try await data.catalogProgress().filter{$0.selected && $0.unlocked}.map(\.id)
                 guard navigationController.topViewController === source else{return}
                 if ids.isEmpty {source.present(AppDialogViewController(title:AppRoute.daily.title,message:CatalogText.ui("no_selection"),actions:[.init(title:MainText.text("ok"),handler:{})],data:data),animated:false);return}
                 let reminder=state.settings.dailyReminder ?? DailyReminderSettings()
-                let config=GameConfiguration(mode:.daily,difficulty:reminder.difficulty,trickIDs:ids,selectedTricks:true,exampleCount:max(1,Int(Int64(state.daily.target)-state.daily.solved)),inputMode:state.settings.gameInputMode,progressGeneration:state.generation)
+                let config=GameConfiguration(mode:.daily,difficulty:reminder.difficulty,trickIDs:ids,selectedTricks:true,exampleCount:state.daily.solved >= state.daily.target ? state.daily.target : max(1,Int(Int64(state.daily.target)-state.daily.solved)),inputMode:state.settings.gameInputMode,progressGeneration:state.generation)
                 show(.game(config))
             }catch{
                 guard let source,navigationController.topViewController === source else{return}
@@ -272,7 +289,9 @@ final class AppRouter {
         if route == .selectDailyTricks { return TricksViewController(router: self, data: data, selectionOnly: true) }
         if route == .settings { return SettingsViewController(title: route.title, router: self, data: data) }
         if route == .fontSize || route == .numpad { return TextAndKeypadViewController(fontMode: route == .fontSize, router: self, data: data) }
-        if case .statisticsList(let section, let input) = route { return StatisticsViewController(section: section, input: input, router: self, data: data) }
+        if case .statisticsList(let section, let input, let source) = route {
+            return StatisticsViewController(section: section, input: input, source: source, router: self, data: data)
+        }
         if route == .statistics { return StatisticsViewController(router: self,data: data) }
         if case .statisticEntries(let filter, let input) = route { return StatisticsViewController(filter: filter,input: input,router: self,data: data) }
         if case .gameGraph(let mode,let selected) = route { return GraphViewController(mode: mode,selected: selected,router: self,data: data) }
@@ -285,7 +304,7 @@ final class AppRouter {
         if case .byHeartHint(let number, let level, let example) = route { return ByHeartExamplesViewController(number:number,level:level,hintExample:example,router:self,data:data) }
         if case .byHeartExamples(let number, let level) = route { return ByHeartExamplesViewController(number: number, level: level, router: self, data: data) }
         if route == .multiplicationTable { return MultiplicationTableViewController(title: route.title, router: self, data: data) }
-        if route == .tricks { return TricksViewController(router: self, data: data) }
+        if route == .tricks { return TrainingViewController(router: self, data: data) }
         if case .rule(let id) = route, let trick = TrickCatalog.shared.trick(id) { return RuleViewController(trick: trick, router: self, data: data) }
         if case .levels(let id) = route, let trick = TrickCatalog.shared.trick(id) { return LevelsViewController(trick: trick, router: self, data: data) }
         if route == .appearance { return makeThemePicker() }

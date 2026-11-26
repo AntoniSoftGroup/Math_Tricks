@@ -33,10 +33,11 @@ final class PlayerInputBoard:UIView {
     private var playerColor=UIColor.black
     override init(frame:CGRect) {
         super.init(frame:frame)
+        for panel in [keyboard, proposal] { AppBidi.math(panel) }
         let content=self.content;content.axis = .vertical;content.spacing=0
         content.translatesAutoresizingMaskIntoConstraints=false;addSubview(content)
         let information=AppDuoStackView(arrangedSubviews:[title,count]);information.alignment = .center;information.spacing=4
-        title.numberOfLines=1;count.numberOfLines=1;count.textAlignment = .right;level.numberOfLines=1;level.textAlignment = .right
+        title.numberOfLines=1;count.numberOfLines=1;count.textAlignment = AppBidi.trailingAlignment(in: self);level.numberOfLines=1;level.textAlignment = AppBidi.trailingAlignment(in: self)
         title.setContentHuggingPriority(.defaultLow,for:.horizontal)
         informationPanel.axis = .vertical;informationPanel.spacing=0
         informationPanel.addArrangedSubview(information);informationPanel.addArrangedSubview(expression)

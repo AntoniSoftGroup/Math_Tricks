@@ -6,7 +6,7 @@ enum SolutionSchemeShare {
         var export = settings; export.useSystemFontSize = false; export.fontSizePercent = 100
         let palette = ResultPalette(export), accent = ThemePalette(settings: export).accent
         func label(_ text: String, size: CGFloat, color: UIColor, bold: Bool = false) -> UILabel {
-            let label = UILabel(); label.numberOfLines = 0; label.text = text; label.textColor = color
+            let label = UILabel(); label.numberOfLines = 0; label.text = AppBidi.mixed(text); label.textAlignment = .natural; label.textColor = color
             label.font = .systemFont(ofSize: size, weight: bold ? .medium : .regular)
             return label
         }
@@ -27,7 +27,7 @@ enum SolutionSchemeShare {
         brand.addArrangedSubview(name); header.addArrangedSubview(brand)
         let stores = ResultUI.stack(.horizontal); stores.alignment = .center
         var previous: UIStackView?
-        let number = NumberFormatter(); number.minimumFractionDigits = 1; number.maximumFractionDigits = 1
+        let number = NumberFormatter(); number.locale = AppNumberNotation.locale; number.minimumFractionDigits = 1; number.maximumFractionDigits = 1
         for (value, caption) in [(ResultText.format("results_store_rating", number.string(from: 4.5) ?? "4.5"), ResultText.text("results_store_reviews")), (ResultText.text("results_store_download_count"), ResultText.text("results_store_downloads"))] {
             let column = ResultUI.stack(.vertical, spacing: 8)
             for text in [label(value, size: 36, color: palette.primary, bold: true), label(caption, size: 26, color: palette.secondary)] {
@@ -57,12 +57,13 @@ enum SolutionSchemeShare {
             row.directionalLayoutMargins = NSDirectionalEdgeInsets(top: 16, leading: 0, bottom: 16, trailing: 0)
             let title = CatalogText.ui("rule_step_title").replacingOccurrences(of: "%d", with: String(index + (steps.first?.isIntro == true ? 0 : 1)))
             let description = label("", size: 32, color: palette.primary)
-            let text = NSMutableAttributedString(string: title + " - " + AndroidRichText.plain(step.description), attributes: [.font: UIFont.systemFont(ofSize: 32), .foregroundColor: palette.primary])
+            let caption = title + AppBidi.stepSeparator(after: title) + AppBidi.stepDescription(AndroidRichText.plain(step.description))
+            let text = NSMutableAttributedString(string: caption, attributes: [.font: UIFont.systemFont(ofSize: 32), .foregroundColor: palette.primary])
             text.addAttribute(.font, value: UIFont.boldSystemFont(ofSize: 32), range: NSRange(location: 0, length: (title as NSString).length))
-            description.attributedText = text; row.addArrangedSubview(description)
+            description.textAlignment = .natural; description.attributedText = AppBidi.mixed(text); row.addArrangedSubview(description)
             if !step.hintExpr.isEmpty {
                 let hint = label("(" + step.hintExpr + ")", size: 34, color: palette.primary)
-                hint.font = .italicSystemFont(ofSize: 34); row.addArrangedSubview(hint)
+                hint.font = .italicSystemFont(ofSize: 34); hint.attributedText = AppBidi.leftToRight(NSAttributedString(string: hint.text ?? "", attributes: [.font: hint.font!, .foregroundColor: palette.primary])); row.addArrangedSubview(hint)
             }
             hints.addArrangedSubview(row)
         }

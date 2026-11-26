@@ -22,12 +22,15 @@ final class ByHeartViewController: ThemedViewController, UITableViewDataSource, 
         let column = UIStackView(); column.axis = .vertical; column.translatesAutoresizingMaskIntoConstraints = false
         header.setTitle(AppRoute.byHeart.title)
         if number==nil {
-            completedLabel=label("—",role:.headCount);completedLabel.numberOfLines=1;completedLabel.textAlignment = .right
-            let leaderboard=button(MainText.text("leaderboard"),icon:.leaderboard,kind:.icon){[weak self] in self?.router?.show(.byHeartLeaderboard)}
-            leaderboard.widthAnchor.constraint(equalToConstant:max(48,min(40,AppIcon.leaderboard.image?.size.width ?? 40)+24)).isActive=true
+            completedLabel=label("—",role:.headCount);completedLabel.numberOfLines=1;completedLabel.textAlignment = AppBidi.trailingAlignment(in: view)
             completedLabel.setContentHuggingPriority(.required,for:.horizontal)
-            leaderboardButton=leaderboard
-            let counts=UIStackView(arrangedSubviews:[leaderboard,completedLabel]);counts.alignment = .center;counts.spacing=4
+            let counts=UIStackView(arrangedSubviews:[completedLabel]);counts.alignment = .center;counts.spacing=4
+            if AppStoreRegion.allowsServices {
+                let leaderboard=button(MainText.text("leaderboard"),icon:.leaderboard,kind:.icon){[weak self] in self?.router?.show(.byHeartLeaderboard)}
+                leaderboard.widthAnchor.constraint(equalToConstant:max(48,min(40,AppIcon.leaderboard.image?.size.width ?? 40)+24)).isActive=true
+                leaderboardButton=leaderboard
+                counts.insertArrangedSubview(leaderboard, at: 0)
+            }
             counts.setContentHuggingPriority(.required,for:.horizontal)
             counts.setContentCompressionResistancePriority(.required,for:.horizontal)
             header.setAccessoryView(counts,trailingInset:0)
@@ -66,11 +69,11 @@ final class ByHeartViewController: ThemedViewController, UITableViewDataSource, 
             let interval=GameSession.multiplicationInterval(stage:level)
             let value=saved[LevelKey(scope:.multiplication,parentID:number,level:level)]
             let unlocked=AppConstants.unlockAllLevels || level==1 || level==21 || value?.unlocked==true
-            cell.configure(level:String(format:"%02d.",level),number:number,range:interval,score:unlocked ? String(value?.bestScore ?? 0):"",icon:unlocked ? "ic_th_light_b_star_\(value?.bestStars ?? 0)":"ic_th_light_b_lock",highlight:level==21,settings:settings)
+            cell.configure(level:level,number:number,range:interval,score:unlocked ? String(value?.bestScore ?? 0):"",icon:unlocked ? "ic_th_light_b_star_\(value?.bestStars ?? 0)":"ic_th_light_b_lock",highlight:level==21,settings:settings)
         } else {
             let value=indexPath.row+2
             let complete=saved.values.filter{$0.key.parentID==value && $0.bestScore>0}.count
-            cell.configure(level:"",number:value,range:2...99,score:loaded ? "\(complete)/21":"—",icon:complete == 21 ? "ic_th_light_b_star":nil,highlight:false,settings:settings)
+            cell.configure(level:nil,number:value,range:2...99,score:loaded ? "\(complete)/21":"—",icon:complete == 21 ? "ic_th_light_b_star":nil,highlight:false,settings:settings)
         }
         return cell
     }

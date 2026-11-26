@@ -17,13 +17,17 @@ final class AppAdvertising {
     private var sdkStarted = false
 
     var canRequestAds: Bool {
-        AppPurchases.shared.isReady && !AppPurchases.shared.hasFullVersion && sdkStarted && !isGatheringConsent && ConsentInformation.shared.canRequestAds
+        AppStoreRegion.allowsServices && AppPurchases.shared.isReady && !AppPurchases.shared.hasFullVersion
+            && sdkStarted && !isGatheringConsent && ConsentInformation.shared.canRequestAds
             && AppAgeAssurance.shared.canContinue(settings: AppDataStore.shared.snapshot?.settings ?? AppDataStore.shared.launchSettings)
     }
-    var privacyOptionsRequired: Bool { ConsentInformation.shared.privacyOptionsRequirementStatus == .required }
+    var privacyOptionsRequired: Bool {
+        AppStoreRegion.allowsServices && ConsentInformation.shared.privacyOptionsRequirementStatus == .required
+    }
 
     func start(from presenter: UIViewController, settings: AppSettings) {
-        guard AppPurchases.shared.isReady, !AppPurchases.shared.hasFullVersion, (settings.onboarding?.phase ?? .complete) == .complete,
+        guard AppStoreRegion.allowsServices, AppPurchases.shared.isReady, !AppPurchases.shared.hasFullVersion,
+              (settings.onboarding?.phase ?? .complete) == .complete,
               AppAgeAssurance.shared.canContinue(settings: settings) else { return }
         // Returning users without an age receive the same restrictions as the youngest group.
         let age = settings.onboarding?.minimumKnownAge ?? 0
@@ -65,6 +69,7 @@ final class AppAdvertising {
     }
 
     func becameActive(settings: AppSettings) {
+        guard AppStoreRegion.allowsServices else { return }
         AppAnalytics.shared.updateAdvertisingConsent(age: settings.onboarding?.minimumKnownAge ?? 0, canRequestAds: canRequestAds)
     }
 

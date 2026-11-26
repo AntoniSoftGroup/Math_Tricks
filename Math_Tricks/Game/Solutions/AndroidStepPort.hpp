@@ -1,5 +1,5 @@
 // Generated from Android TrickStepManager.java. Do not hand-edit.
-// Source SHA-256: 7d58e4ca933a646f4daccd448800d633616fa524f1d21fdccb3d289cf69afc2b
+// Source SHA-256: 927b94db724d65e9c6043910137f82742e5a7a1cb89ae4b24c16f28682231c2c
 #include "AndroidStepModels.hpp"
 struct AndroidStepPort {
     std::vector<std::unique_ptr<Step>> stepArena;
@@ -70,7 +70,7 @@ struct AndroidStepPort {
         int32_t plusInLine1 = l1_off + splitStart + split11.indexOf(JString(u"+"));
         int32_t tenInLine1 = l1_off + splitStart + split11.indexOf(JString(u"10"));
         int32_t oneInLine1 = l1_off + splitStart + split11.lastIndexOf(JString(u"1"));
-        int32_t op11Idx = line0.indexOf(JString(u"11"));
+        int32_t op11Idx = line0.lastIndexOf(JString(u"11"));
         int32_t q1InLine2 = l2_off;
         int32_t q2InLine2 = l2_off + q1.length() + 3;
 

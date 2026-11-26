@@ -49,7 +49,8 @@ final class GameResultTableView: UIView, UITableViewDataSource, UITableViewDeleg
     required init?(coder: NSCoder) {fatalError("init(coder:) has not been implemented")}
 
     func configure(session: GameSession,settings: AppSettings,key: SessionTrickKey? = nil,coins: Int64? = nil) {
-        leaderboard.isHidden = key != nil || session.configuration.selectedTricks || GameCenterLeaderboard.game(session.configuration.mode) == nil
+        leaderboard.isHidden = !AppStoreRegion.allowsServices || key != nil || session.configuration.selectedTricks
+            || GameCenterLeaderboard.game(session.configuration.mode) == nil
         leaderboard.tintColor = ThemePalette(settings:settings).accent
         if let coins {
             let text = NSMutableAttributedString()
@@ -77,6 +78,10 @@ final class GameResultTableView: UIView, UITableViewDataSource, UITableViewDeleg
         back.tintColor = settings.theme == .light ? .black : ResultPalette(settings).primary
         summary?.removeFromSuperview()
         summary = GameResultSummaryView(model:model,settings:settings)
+        summary?.onContentChange = { [weak self] in
+            guard let self else { return }
+            rowHeights.removeAll(); table.reloadData(); setNeedsLayout()
+        }
         rows = model.exampleRows ? model.questions.flatMap { question in
             question.attempts.dropLast().filter {$0.outcome == .skipped}.map {Row.question(SessionResultQuestion(attempts:[$0]))} + [.question(question)]
         } : model.trickKeys.map(Row.trick)

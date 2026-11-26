@@ -167,10 +167,49 @@ nonisolated extension ProgressArchive {
             summaries[key]=row
         }
         tables["game_level_records"]=summaries.sorted{$0.key<$1.key}.map(\.value)
-        let converted=AndroidProgressArchive(format:"math-tricks-progress",version:5,createdAt:Int64(exportedAt.timeIntervalSince1970*1000),tables:AndroidProgressArchive.schemas.map {name,columns in
+        var converted=AndroidProgressArchive(format:"math-tricks-progress",version:forCloud ? 5 : 6,createdAt:Int64(exportedAt.timeIntervalSince1970*1000),tables:AndroidProgressArchive.schemas.map {name,columns in
             AndroidProgressArchive.Table(name:name,columns:columns,rows:(tables[name] ?? []).map{row in columns.map{row[$0] ?? .null}})
         })
+        if !forCloud { converted.customTraining = try String(decoding:(customTraining ?? TrainingCloudContent()).encoded(),as:UTF8.self) }
         try converted.validate()
-        return try ArchiveGzip.compress(JSONEncoder().encode(converted))
+        return try ArchiveGzip.compress(converted.androidFileJSON())
+    }
+}
+
+private extension AndroidProgressArchive {
+    nonisolated func androidFileJSON() throws -> Data {
+        let encoder = JSONEncoder()
+        var output = Data()
+        func append(_ text: String) { output.append(contentsOf: text.utf8) }
+        func field<Value: Encodable>(_ key: String, _ value: Value) throws {
+            append("\"\(key)\":")
+            output.append(try encoder.encode(value))
+        }
+
+        // Android's streaming importer reads these fields in a fixed order.
+        append("{")
+        try field("format", format)
+        append(",")
+        try field("version", version)
+        append(",")
+        try field("createdAt", createdAt)
+        append(",\"tables\":[")
+        for (index, table) in tables.enumerated() {
+            if index != 0 { append(",") }
+            append("{")
+            try field("name", table.name)
+            append(",")
+            try field("columns", table.columns)
+            append(",")
+            try field("rows", table.rows)
+            append("}")
+        }
+        append("]")
+        if let customTraining {
+            append(",")
+            try field("customTraining", customTraining)
+        }
+        append("}")
+        return output
     }
 }

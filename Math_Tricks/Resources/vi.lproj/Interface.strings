@@ -1,6 +1,6 @@
 "all" = "Tất cả";
 "another_example" = "Ví dụ khác";
-"apply_theme" = "Apply theme";
+"apply_theme" = "Áp dụng chủ đề";
 "archive_description" = "Lưu hoặc khôi phục tiến độ, cài đặt và lịch sử luyện tập của ứng dụng qua Tệp.";
 "archive_export" = "Lưu bản sao vào tệp";
 "archive_final_confirm" = "Một bản sao lưu cục bộ sẽ được tạo trước. Tiếp tục?";
@@ -158,8 +158,8 @@
 "rule_steps_coming_soon_short" = "Sắp có: giải pháp từng bước";
 "solution_insert_answer" = "Chèn câu trả lời: %1$s";
 "solve_step_separately_fmt" = "Giải\nriêng:\n%s";
-"steps_height_decrease" = "Decrease hint panel height";
-"steps_height_increase" = "Increase hint panel height";
+"steps_height_decrease" = "Giảm chiều cao bảng gợi ý";
+"steps_height_increase" = "Tăng chiều cao bảng gợi ý";
 
 "solution_solve_all_btn" = "Giải tất cả: %d";
 "solution_next_step_btn" = "Bước tiếp theo: %d";
@@ -170,6 +170,7 @@
 "cloud.accountChanged" = "Tài khoản Apple / Google đã thay đổi. Mỗi tài khoản có tiến trình riêng.";
 "cloud.accountHelp" = "Liên kết Google để mở tiến trình này trên Android. Tiến trình trên thiết bị có thể dùng khi ngoại tuyến.";
 "cloud.appleLinked" = "Apple đã được liên kết";
+"cloud.automaticSaveHelp" = "Khi tính năng đồng bộ đang hoạt động, tiến trình sẽ tự động được lưu lên đám mây nếu bạn đã đăng nhập và có kết nối Internet.";
 "cloud.capacityTitle" = "Lưu bản sao vào tệp";
 "cloud.capacityWarning" = "Bản sao đám mây sắp đầy. Hãy lưu bản sao vào tệp. Đồng bộ vẫn hoạt động khi dữ liệu còn vừa giới hạn.";
 "cloud.changed" = "Tiến trình đã thay đổi trong khi đồng bộ. Hãy thử lại.";
@@ -179,6 +180,7 @@
 "cloud.coins" = "Xu";
 "cloud.comparisonHelp" = "Lựa chọn giữ số dư xu cùng các mục đã mở bằng xu. Kỷ lục, cấp độ và biểu đồ được hợp nhất. Tổng đã giải dùng giá trị lớn hơn. Tiến độ hằng ngày xét theo ngày; chuỗi ngày hết hạn có thể bị đặt lại sau khi khôi phục.";
 "cloud.conflict" = "Số dư xu bị xung đột. Chọn tiến trình muốn giữ.";
+"cloud.conflictPaused" = "Đã tạm dừng đồng bộ hóa";
 "cloud.connecting" = "Đang kết nối với Apple / Google…";
 "cloud.deleteAccount" = "Xóa tài khoản đám mây";
 "cloud.deleteConfirm" = "Xóa tài khoản này và tiến trình trên đám mây? Bạn cần xác nhận đăng nhập. Tiến trình trên thiết bị này sẽ được giữ lại.";
@@ -201,6 +203,7 @@
 "cloud.guest" = "Tài khoản đám mây: chưa đăng nhập";
 "cloud.invalid" = "Bản sao lưu không vượt qua kiểm tra. Tiến trình cục bộ được giữ lại.";
 "cloud.later" = "Để sau";
+"cloud.dontShowAgain" = "Không hiển thị lại";
 "cloud.linkApple" = "Liên kết Apple";
 "cloud.linkConfirm" = "Liên kết Apple và Google với cùng một tài khoản? Thông tin đăng nhập, bao gồm địa chỉ email, sẽ được liên kết với cùng tiến trình.";
 "cloud.linkGoogle" = "Liên kết Google";
@@ -209,10 +212,24 @@
 "cloud.linkedElsewhere" = "Phương thức đăng nhập này thuộc tài khoản khác. Tiến trình của tài khoản đó không thay đổi.";
 "cloud.local" = "Trên điện thoại";
 "cloud.localOnlyDetails" = "Đám mây lưu chi tiết cấp 1–10 và tổng hợp đến cấp 100. Thống kê khác ở lại trên thiết bị này. Nếu vượt giới hạn dung lượng, bản sao đám mây ngừng cập nhật. Hãy lưu bản sao đầy đủ vào tệp.";
+"cloud.manualRestoreHelp" = "“%1$@” thay thế tiến trình trên thiết bị này bằng bản sao lưu trên đám mây. Hãy dùng khi cần lấy lại tiến trình đã lưu, chẳng hạn sau khi cài đặt lại ứng dụng.";
+"cloud.manualSaveHelp" = "“%1$@” bắt đầu lưu thủ công khi bạn muốn gửi ngay tiến trình mới nhất lên đám mây.";
 "cloud.maxLevel" = "Cấp độ cao nhất đã mở";
 "cloud.missing" = "Tài khoản này chưa có bản sao lưu trên đám mây";
+"cloud.missingKnownBackup" = "Không tìm thấy bản sao lưu trước đó. Đã tạm dừng tải lên tự động.";
 "cloud.paused" = "Đồng bộ tự động tạm dừng đến khi lưu hoặc khôi phục từ đám mây.";
+"cloud.progressHelp" = "Sự cố về tiến trình";
+"cloud.progressHelpConnection" = "Kiểm tra kết nối Internet rồi thử lại.";
+"cloud.progressHelpBackup" = "Hãy kiểm tra xem bạn đã đăng nhập đúng tài khoản đám mây chưa. Trước khi khôi phục, hãy lưu một bản sao tiến trình hiện tại vào tệp.";
 "cloud.pending" = "Thay đổi cục bộ đang chờ đồng bộ";
+"cloud.progressHelpCreate" = "Nếu đây là đúng tài khoản, hãy chọn “%1$@” để tạo bản sao lưu trên đám mây. Nếu trước đây đã có bản sao lưu, hãy đăng nhập vào tài khoản bạn đã dùng khi đó.";
+"cloud.progressHelpCustom" = "Các công thức hoặc trò chơi luyện tập tùy chỉnh trên thiết bị này khác với bản trên đám mây. Hãy so sánh hai danh sách và chọn bộ bạn muốn giữ.";
+"cloud.progressHelpExport" = "Hãy lưu bản sao lưu vào tệp để giữ bản sao đầy đủ của tiến trình.";
+"cloud.progressHelpFilePaused" = "Tệp sao lưu đã thay thế tiến trình trên thiết bị này.";
+"cloud.progressHelpRecover" = "Kiểm tra tài khoản đám mây bạn đang dùng. Nếu bản sao lưu vẫn không có sẵn, hãy lưu tiến trình trên thiết bị này vào tệp hoặc khôi phục từ tệp sao lưu đáng tin cậy.";
+"cloud.progressHelpResetPaused" = "Tiến trình chỉ được đặt lại trên thiết bị này.";
+"cloud.progressHelpResume" = "Để tiếp tục đồng bộ tự động, chọn “%1$@” hoặc “%2$@” trong mục tiến trình trên đám mây. Trước khi khôi phục, hãy lưu một bản sao tiến trình trên thiết bị này vào tệp.";
+"cloud.progressHelpWallet" = "Số dư xu hoặc các mẹo đã mở khóa bằng xu trên thiết bị này khác với trên đám mây. Hãy so sánh hai phiên bản rồi chọn số dư và các mẹo đã mở khóa mà bạn muốn giữ.";
 "cloud.providerLinked" = "%@ đã được liên kết";
 "cloud.remote" = "Trên đám mây";
 "cloud.reset" = "Đặt lại toàn bộ tiến trình";
@@ -253,3 +270,10 @@
 "pro.verification_error" = "Không thể xác minh giao dịch mua. Hãy thử khôi phục giao dịch mua.";
 "pro.error" = "Không thể hoàn tất yêu cầu. Hãy kiểm tra kết nối Internet và thử lại.";
 "pro.not_found" = "Không tìm thấy giao dịch mua phiên bản đầy đủ cho Tài khoản Apple này.";
+
+"quick_hint" = "Gợi ý ngắn";
+"solution_step_by_step" = "Sơ đồ giải từng bước";
+"accessibility_zoom_in" = "Phóng to";
+"accessibility_zoom_out" = "Thu nhỏ";
+"accessibility_toggle_keyboard" = "Hiện hoặc ẩn bàn phím";
+"cloud.resolve" = "Chọn tiến trình";

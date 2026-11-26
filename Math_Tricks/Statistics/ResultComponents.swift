@@ -2,10 +2,10 @@ import UIKit
 
 nonisolated enum ResultText {
     static func text(_ key: String) -> String { NSLocalizedString(key, tableName: "Results", bundle: .main, value: key, comment: "") }
-    static func format(_ key: String, _ arguments: CVarArg...) -> String { String(format: text(key), locale: .current, arguments: arguments) }
+    static func format(_ key: String, _ arguments: CVarArg...) -> String { AppBidi.format(text(key), arguments: arguments) }
     static func time(_ seconds: TimeInterval?) -> String {
         guard let seconds, seconds > 0 else { return text("results_no_time") }
-        return format("statistics_seconds", String(format: "%.2f", locale: Locale.current, seconds))
+        return format("statistics_seconds", String(format: "%.2f", locale: AppNumberNotation.locale, seconds))
     }
     static func duration(_ seconds: TimeInterval) -> String {
         let whole = Int64(max(0,seconds))
@@ -33,7 +33,7 @@ struct ResultPalette {
 
 enum ResultUI {
     static func label(_ text: String, size: CGFloat, settings: AppSettings, color: UIColor, bold: Bool = false) -> UILabel {
-        let label = UILabel(); label.numberOfLines = 0; label.text = text; label.textColor = color
+        let label = UILabel(); label.numberOfLines = 0; label.text = AppBidi.mixed(text); label.textAlignment = .natural; label.textColor = color
         label.font = font(size,settings: settings,bold: bold); return label
     }
     static func font(_ size: CGFloat, settings: AppSettings, bold: Bool = false, weight: CGFloat? = nil) -> UIFont {
@@ -178,6 +178,10 @@ final class ResultColumnsView: UIView {
         scale = expression.font.pointSize / (header ? 14 : 16)
         super.init(frame: .zero); backgroundColor = palette.surface
         addSubview(expression); self.values.forEach(addSubview); addSubview(status); addSubview(divider)
+        if fixed && !header {
+            expression.semanticContentAttribute = .forceLeftToRight
+            expression.attributedText = AppBidi.leftToRight(NSAttributedString(string: title, attributes: [.font: expression.font!, .foregroundColor: palette.primary]))
+        }
         if let correct {
             status.image = UIImage(named: correct ? "ic_result_correct" : "ic_result_incorrect")?.withTintColor(correct ? palette.success : palette.error,renderingMode: .alwaysOriginal)
         }

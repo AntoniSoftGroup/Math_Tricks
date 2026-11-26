@@ -1,6 +1,6 @@
 "all" = "全部";
 "another_example" = "其他例题";
-"apply_theme" = "Apply theme";
+"apply_theme" = "应用主题";
 "archive_description" = "通过“文件”保存或恢复此应用的进度、设置和练习记录。";
 "archive_export" = "将备份保存为文件";
 "archive_final_confirm" = "将先创建本地备份。是否继续？";
@@ -158,8 +158,8 @@
 "rule_steps_coming_soon_short" = "即将推出：逐步解法";
 "solution_insert_answer" = "插入答案：%1$s";
 "solve_step_separately_fmt" = "单独\n计算：\n%s";
-"steps_height_decrease" = "Decrease hint panel height";
-"steps_height_increase" = "Increase hint panel height";
+"steps_height_decrease" = "降低提示面板高度";
+"steps_height_increase" = "增加提示面板高度";
 
 "solution_solve_all_btn" = "全部解出：%d";
 "solution_next_step_btn" = "下一步：%d";
@@ -170,6 +170,7 @@
 "cloud.accountChanged" = "Apple / Google 账号已更改。每个账号的进度单独保存。";
 "cloud.accountHelp" = "关联 Google 后即可在 Android 上使用此进度。本机进度支持离线使用。";
 "cloud.appleLinked" = "Apple 已关联";
+"cloud.automaticSaveHelp" = "同步处于启用状态时，只要登录账号并连接互联网，进度就会自动保存到云端。";
 "cloud.capacityTitle" = "将备份保存为文件";
 "cloud.capacityWarning" = "云备份即将达到容量上限。建议保存文件备份。数据仍能容纳时，云同步会继续。";
 "cloud.changed" = "同步期间进度发生变化，请重试。";
@@ -179,6 +180,7 @@
 "cloud.coins" = "金币";
 "cloud.comparisonHelp" = "选择会同时保留金币余额及用金币解锁的内容。纪录、关卡和图表会合并。总解题数采用较大值。每日进度会考虑日期，已中断的连续天数可能在恢复后重置。";
 "cloud.conflict" = "金币余额冲突，请选择要保留的进度。";
+"cloud.conflictPaused" = "同步已暂停";
 "cloud.connecting" = "正在连接 Apple / Google…";
 "cloud.deleteAccount" = "删除云端账号";
 "cloud.deleteConfirm" = "删除此账号及其云端进度？需要再次确认登录。本机上的进度将保留。";
@@ -201,6 +203,7 @@
 "cloud.guest" = "云端账号：未登录";
 "cloud.invalid" = "备份验证失败，本地进度已保留。";
 "cloud.later" = "稍后";
+"cloud.dontShowAgain" = "不再显示";
 "cloud.linkApple" = "关联 Apple";
 "cloud.linkConfirm" = "将 Apple 和 Google 关联到同一账号？其登录信息（包括电子邮件地址）将与同一进度关联。";
 "cloud.linkGoogle" = "关联 Google";
@@ -209,10 +212,24 @@
 "cloud.linkedElsewhere" = "此登录方式已关联其他账号，该账号的进度未被更改。";
 "cloud.local" = "手机上";
 "cloud.localOnlyDetails" = "云端保存第1–10关的详细统计及第100关以内的汇总。其他统计保留在此设备上。超出容量限制后，云端副本将停止更新。请将完整备份保存为文件。";
+"cloud.manualRestoreHelp" = "“%1$@”会用云端备份替换本机进度。需要找回已保存的进度时可以使用，例如重新安装应用后。";
+"cloud.manualSaveHelp" = "想立即将最新进度上传到云端时，选择“%1$@”即可启动手动保存。";
 "cloud.maxLevel" = "已解锁的最高关卡";
 "cloud.missing" = "此账号还没有云端备份";
+"cloud.missingKnownBackup" = "找不到之前的云端备份，已暂停自动上传。";
 "cloud.paused" = "自动同步已暂停，直到手动保存或恢复云端进度。";
+"cloud.progressHelp" = "进度出现问题";
+"cloud.progressHelpConnection" = "请检查网络连接，然后重试。";
+"cloud.progressHelpBackup" = "请确认已登录正确的云端帐号。恢复前，请将当前进度的副本保存为文件。";
 "cloud.pending" = "本地更改等待同步";
+"cloud.progressHelpCreate" = "如果账号正确，请选择“%1$@”创建云端备份。如果以前备份过，请登录当时使用的账号。";
+"cloud.progressHelpCustom" = "本机的自定义公式或训练游戏与云端不同。请比较两个列表，选择要保留的一组。";
+"cloud.progressHelpExport" = "请将备份保存到文件，以保留完整的进度副本。";
+"cloud.progressHelpFilePaused" = "备份文件已替换本机进度。";
+"cloud.progressHelpRecover" = "请确认当前使用的是哪个云端账号。如果其备份仍不可用，请将本机进度保存到文件，或从可信的备份文件恢复。";
+"cloud.progressHelpResetPaused" = "仅重置了本机进度。";
+"cloud.progressHelpResume" = "要恢复自动同步，请在云端进度中选择“%1$@”或“%2$@”。恢复前，请先将本机进度备份到文件。";
+"cloud.progressHelpWallet" = "本机和云端的金币余额或用金币解锁的技巧不同。请比较两个版本，选择要保留的余额和已解锁的技巧。";
 "cloud.providerLinked" = "%@ 已关联";
 "cloud.remote" = "云端";
 "cloud.reset" = "重置所有进度";
@@ -253,3 +270,10 @@
 "pro.verification_error" = "无法验证购买，请尝试恢复购买。";
 "pro.error" = "无法完成请求，请检查网络连接后重试。";
 "pro.not_found" = "未找到此 Apple 账户购买完整版的记录。";
+
+"quick_hint" = "简短提示";
+"solution_step_by_step" = "分步解题图";
+"accessibility_zoom_in" = "放大";
+"accessibility_zoom_out" = "缩小";
+"accessibility_toggle_keyboard" = "显示或隐藏键盘";
+"cloud.resolve" = "选择进度";

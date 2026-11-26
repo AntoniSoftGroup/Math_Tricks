@@ -55,6 +55,13 @@ private enum AppScrolling {
 }
 
 final class AppScrollView: UIScrollView {
+    var cancelsControlTouchesOnScroll = false
+
+    override func touchesShouldCancel(in view: UIView) -> Bool {
+        if cancelsControlTouchesOnScroll && view is UIControl { return true }
+        return super.touchesShouldCancel(in: view)
+    }
+
     /// A temporary application lock, independent of whether the content fits.
     var scrollingAllowed = true { didSet { AppScrolling.update(self, allowed: scrollingAllowed) } }
     override init(frame: CGRect = .zero) { super.init(frame: frame); AppScrolling.update(self) }

@@ -33,6 +33,7 @@ final class BannerContainerView: AppDuoAvoidingView, BannerViewDelegate {
     }
 
     func update(presenter: UIViewController, visible: Bool, canRequestAds: Bool) {
+        guard AppStoreRegion.allowsServices else { collapse(); return }
         bannerVisible = visible
         if !canRequestAds {
             if banner != nil { NSLog("AdMob banner removed: canRequestAds=false") }

@@ -7,13 +7,13 @@ final class CloudViewController: ThemedViewController {
     private let cloud = CloudSync.shared
     private let profile = AppLabel(.body)
     private let status = AppLabel(.caption)
-    private let comparison = AppLabel(.body)
     private var capacity: UIStackView!
     private var signIn: AppButton!
     private var observation: AnyCancellable?
     private var signedInButtons: [AppButton] = []
     private var linkAccount: AppButton!
-    private var choices: UIStackView!
+    private var resolveConflict: AppButton!
+    private let manualActionsHelp = AppLabel(.detail)
     private let cloudCard = AppCardView(padding:8)
     let fileCard = AppCardView(padding:8)
     let fileStatus = AppLabel(.body)
@@ -25,6 +25,7 @@ final class CloudViewController: ThemedViewController {
     private let localOnly = AppLabel(.caption)
     private var usageTask: Task<Void,Never>?
     private var usageRevision: Int64 = -1
+    private var usageCustomGeneration: Int64 = -1
     private var usageText: String?
     private var usageWarning = false
     private var hasLocalOnlyDetails = false
@@ -37,11 +38,21 @@ final class CloudViewController: ThemedViewController {
         column.spacing = 8
         cloudCard.accessibilityIdentifier = "progress.cloudSection"
         fileCard.accessibilityIdentifier = "progress.fileSection"
-        column.addArrangedSubview(cloudCard); column.addArrangedSubview(fileCard)
-        cloudCard.content.spacing = 6; fileCard.content.spacing = 6
+        if AppStoreRegion.allowsServices {
+            column.addArrangedSubview(cloudCard)
+            buildCloudSection()
+        }
+        column.addArrangedSubview(fileCard)
+        fileCard.content.spacing = 6
+        buildFileSection(in:fileCard.content)
+        observation = NotificationCenter.default.publisher(for:CloudSync.changed).receive(on:RunLoop.main).sink { [weak self] _ in self?.update(self?.data.snapshot) }
+    }
+
+    private func buildCloudSection() {
         let stack = cloudCard.content
+        stack.spacing = 6
         stack.addArrangedSubview(label(CloudText.text("cloudSection"),role:.settingsTitle))
-        for label in [profile,status,comparison] { label.numberOfLines = 0; label.apply(settings:settings); themedLabels.append(label); stack.addArrangedSubview(label) }
+        for label in [profile,status] { label.numberOfLines = 0; label.apply(settings:settings); themedLabels.append(label); stack.addArrangedSubview(label) }
         capacity = UIStackView(); capacity.axis = .vertical; capacity.spacing = 8
         capacity.addArrangedSubview(label(CloudText.text("capacityWarning")))
         capacity.addArrangedSubview(button(CloudText.text("exportFile"),icon:.exportFile) { [weak self] in self?.showFileSection() })
@@ -70,8 +81,20 @@ final class CloudViewController: ThemedViewController {
             ("signOut",.signOut,{ [weak self] in self?.confirm("signOutConfirm") { self?.cloud.signOut() } }),
             ("deleteAccount",.deleteAccount,{ [weak self] in self?.confirm("deleteConfirm") { guard let self else { return }; self.cloud.deleteAccount(from:self) } })
         ]
+        let automaticSaveHelp = AppLabel(.detail, weight: 600)
+        automaticSaveHelp.text = CloudText.text("automaticSaveHelp")
+        automaticSaveHelp.apply(settings: settings)
+        themedLabels.append(automaticSaveHelp)
+        stack.addArrangedSubview(automaticSaveHelp)
         let saveRow = UIStackView(); saveRow.axis = .horizontal; saveRow.distribution = .fillEqually; saveRow.spacing = 8
         stack.addArrangedSubview(saveRow)
+        manualActionsHelp.text = [
+            String(format: CloudText.text("manualSaveHelp"), CloudText.text("save")),
+            String(format: CloudText.text("manualRestoreHelp"), CloudText.text("restore"))
+        ].joined(separator: "\n\n")
+        manualActionsHelp.apply(settings: settings)
+        themedLabels.append(manualActionsHelp)
+        stack.addArrangedSubview(manualActionsHelp)
         let accountRow = UIStackView(); accountRow.axis = .horizontal; accountRow.distribution = .fillEqually; accountRow.spacing = 4
         stack.addArrangedSubview(accountRow)
         for (key,icon,handler) in actions {
@@ -84,15 +107,16 @@ final class CloudViewController: ThemedViewController {
             if primary { saveRow.addArrangedSubview(item) }
             else { accountRow.addArrangedSubview(item) }
         }
-        choices = UIStackView(); choices.axis = .vertical; choices.spacing = 8
-        choices.addArrangedSubview(button(CloudText.text("chooseLocal"),icon:.localProgress) { [weak self] in self?.cloud.synchronize(.save,choosingLocal:true) })
-        choices.addArrangedSubview(button(CloudText.text("chooseCloud"),icon:.savedProgress) { [weak self] in self?.cloud.synchronize(.save,choosingLocal:false) })
-        stack.addArrangedSubview(choices)
+        resolveConflict = button(CloudText.text("resolve")) { [weak self] in
+            guard let self else { return }
+            CloudConflictDialog.show(from: self)
+        }
+        resolveConflict.label.numberOfLines = 0
+        stack.addArrangedSubview(resolveConflict)
         stack.addArrangedSubview(label(CloudText.text("accountHelp"),role:.caption))
         for item in [usage,localOnly] { item.numberOfLines = 0; themedLabels.append(item); stack.addArrangedSubview(item) }
-        buildFileSection(in:fileCard.content)
-        observation = NotificationCenter.default.publisher(for:CloudSync.changed).receive(on:RunLoop.main).sink { [weak self] _ in self?.update(self?.data.snapshot) }
     }
+
     override func applyAppearance() {
         super.applyAppearance()
         cloudCard.apply(settings:appearanceSettings); fileCard.apply(settings:appearanceSettings)
@@ -100,8 +124,8 @@ final class CloudViewController: ThemedViewController {
         localOnly.textColor = palette.secondary
     }
     private func refreshUsage(_ progress: ProgressState?) {
-        guard let revision = progress?.revision, revision != usageRevision else { return }
-        usageRevision = revision
+        guard let revision = progress?.revision, revision != usageRevision || usageCustomGeneration != TrainingStore.shared.generation else { return }
+        usageRevision = revision; usageCustomGeneration = TrainingStore.shared.generation
         usageTask?.cancel()
         usageTask = Task { [weak self] in
             guard let self else { return }
@@ -141,7 +165,10 @@ final class CloudViewController: ThemedViewController {
         ],data:data),animated:false)
     }
     override func update(_ progress: ProgressState?) {
-        let signedIn = cloud.user != nil, enabled = progress != nil && !cloud.busy && !cloud.fileOperationActive
+        let enabled = progress != nil && !cloud.busy && !cloud.fileOperationActive
+        themedButtons.forEach { $0.isEnabled = enabled }
+        guard AppStoreRegion.allowsServices else { return }
+        let signedIn = cloud.user != nil
         profile.text = signedIn ? cloud.accountName : CloudText.text("guest")
         status.text = cloud.status
         capacity.isHidden = !usageWarning && (!signedIn || cloud.capacityFraction < 0.8)
@@ -157,16 +184,10 @@ final class CloudViewController: ThemedViewController {
             ? CloudText.text("appleLinked") + " · " + CloudText.text("googleLinked")
             : linkAccount.label.text
         signedInButtons.forEach { $0.isHidden = !signedIn }
-        themedButtons.forEach { $0.isEnabled = enabled }
+        manualActionsHelp.isHidden = !signedIn
         linkAccount.isEnabled = enabled && (!cloud.hasGoogle || !cloud.hasApple)
-        choices.isHidden = cloud.conflict == nil; comparison.isHidden = cloud.conflict == nil
+        resolveConflict.isHidden = cloud.conflict == nil
         refreshUsage(progress)
-        if let conflict = cloud.conflict {
-            func summary(_ p: CloudProgress) -> String {
-                "\(CloudText.text("coins")): \(p.coins)\n\(CloudText.text("unlocks")): \(p.coinUnlocks.count)\n\(CloudText.text("solved")): \(p.stats["totalSolved"] ?? 0)\n\(CloudText.text("maxLevel")): \(p.records["maxLevel"] ?? 5)"
-            }
-            comparison.text = CloudText.text("local") + "\n" + summary(conflict.local) + "\n\n" + CloudText.text("remote") + "\n" + summary(conflict.remote) + "\n\n" + CloudText.text("comparisonHelp")
-        }
     }
 }
 
@@ -174,7 +195,7 @@ final class CloudSignInViewController: ThemedViewController {
     private weak var source: ThemedViewController?
 
     static func show(from presenter: ThemedViewController) {
-        guard !CloudSync.shared.busy, !CloudSync.shared.fileOperationActive, CloudSync.shared.user == nil,
+        guard AppStoreRegion.allowsServices, !CloudSync.shared.busy, !CloudSync.shared.fileOperationActive, CloudSync.shared.user == nil,
               presenter.presentedViewController == nil, let router = presenter.router else { return }
         let picker = CloudSignInViewController(title:CloudText.text("signInShort"),router:router,data:presenter.data)
         picker.source = presenter

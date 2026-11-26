@@ -82,6 +82,7 @@ private final class MultiplicationTableCanvas: UIView {
     private var size = CGSize(width:330,height:330)
     override init(frame: CGRect) {
         super.init(frame: frame)
+        AppBidi.math(self)
         contentMode = .redraw
         backgroundColor = .clear
     }

@@ -5,20 +5,30 @@ final class FittingMathExpressionView: UIView {
     var fillsSurface = false { didSet {setNeedsLayout()} }
     private let equation: AppLabel
     private let answer: AppLabel
+    private let customEquation: TrainingFormulaField?
     private var baseFont: UIFont?
     private var exampleID: String?
     private let surface=ThemeExpressionSurfaceView()
     private let playerSurface = UIView()
     private var multiplayer = false
     private var multiplayerClassic = false
-    init(equation: AppLabel, answer: AppLabel) {
+    var isAnimatingNewExample: Bool {
+        if let customEquation { return customEquation.layer.animation(forKey: "newExample") != nil }
+        return equation.layer.animation(forKey: "newExample") != nil || answer.layer.animation(forKey: "newExample") != nil
+    }
+    init(equation: AppLabel, answer: AppLabel, customEquation: TrainingFormulaField? = nil) {
         self.equation=equation;self.answer=answer
+        self.customEquation = customEquation
         super.init(frame:.zero)
         translatesAutoresizingMaskIntoConstraints=false
         semanticContentAttribute = .forceLeftToRight
         playerSurface.isUserInteractionEnabled = false; playerSurface.isHidden = true
         addSubview(playerSurface); addSubview(surface)
-        for label in [equation,answer] {label.numberOfLines=1;addSubview(label)}
+        for label in [equation,answer] {
+            AppBidi.math(label);label.numberOfLines=1;addSubview(label)
+            label.isHidden = customEquation != nil
+        }
+        if let customEquation { addSubview(customEquation) }
     }
     required init?(coder:NSCoder){fatalError("init(coder:) has not been implemented")}
     func apply(settings:AppSettings,role:AppTextRole = .expression,accent:UIColor? = nil,player:Int? = nil) {
@@ -32,15 +42,22 @@ final class FittingMathExpressionView: UIView {
             let foreground: UIColor = palette.theme == .light ? .white : palette.text
             equation.textColor = foreground; answer.textColor = foreground
         }
+        if let baseFont {
+            let color = player != nil && palette.theme == .light ? UIColor.white : palette.text
+            customEquation?.setReadOnlyFont(baseFont, color: color)
+        }
         surface.apply(settings:settings,accent:borderColor ?? accent)
         setNeedsLayout()
     }
-    func animateNewExample(id: String) {
+    func animateNewExample(id: String, animateFirst: Bool = false) {
+        // Let the first custom example animate when its screen becomes visible.
+        if animateFirst && window == nil { return }
         let previous = exampleID
         exampleID = id
-        guard let previous, previous != id, window != nil else { return }
+        guard previous != id, animateFirst || previous != nil, window != nil else { return }
         layoutIfNeeded()
-        for label in [equation, answer] {
+        let animatedViews: [UIView] = customEquation.map { [$0] } ?? [equation, answer]
+        for label in animatedViews {
             let animation = CABasicAnimation(keyPath: "transform.scale")
             animation.fromValue = 0; animation.toValue = 1; animation.duration = 0.1
             animation.timingFunction = CAMediaTimingFunction(name: .easeInEaseOut)
@@ -68,5 +85,6 @@ final class FittingMathExpressionView: UIView {
         }
         equation.frame=CGRect(x:start,y:0,width:a.width*scale,height:bounds.height)
         answer.frame=CGRect(x:start+a.width*scale,y:0,width:b.width*scale,height:bounds.height)
+        customEquation?.frame = bounds
     }
 }

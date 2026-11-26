@@ -51,7 +51,7 @@ final class TextAndKeypadViewController:ThemedViewController {
         heading.numberOfLines = 2; header.replaceTitle(with: heading)
         let column=fontLayout;column.axis = .vertical;column.spacing=8;column.translatesAutoresizingMaskIntoConstraints=false;body.addSubview(column)
         let controls=UIStackView();controls.axis = .vertical;controls.spacing=4
-        value=label("",role:.detail);value.textAlignment = .right
+        value=label("",role:.detail);value.textAlignment = AppBidi.trailingAlignment(in: view)
         systemValue=label("",role:.detail)
         slider.minimumValue=80;slider.maximumValue=200;slider.accessibilityLabel=CatalogText.ui("font_size")
         slider.addTarget(self,action:#selector(sliderMoved),for:.valueChanged)

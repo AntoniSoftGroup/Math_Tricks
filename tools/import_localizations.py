@@ -59,7 +59,7 @@ for node in mainAST.body:
  if isinstance(node,ast.Assign) and any(isinstance(n,ast.Name) and n.id=='KEYS' for n in node.targets):mainKeys=ast.literal_eval(node.value)
 mainKeys += ['activity_main_tv_days_streak', 'graph_no_data', 'graph_daily_target', 'player_alert_dialog_tv_steps_name', 'alert_dialog_player_tv_win', 'alert_dialog_player_tv_lose', 'alert_dialog_player_score', 'alert_dialog_player_score_total']
 extraMain=json.loads((SOURCE/'main.en.json').read_text());extraRU=json.loads((SOURCE/'main.ru.json').read_text())
-folders=[('en','values')]+[(p.name.removeprefix('values-').replace('zh-rCN','zh-Hans').replace('zh-rTW','zh-Hant').replace('iw','he'),p.name) for p in sorted(RES.glob('values-*')) if (p/'strings_tricks.xml').exists()]
+folders=[('en','values')]+[(p.name.removeprefix('values-').replace('zh-rCN','zh-Hans').replace('zh-rTW','zh-Hant').replace('iw','he').replace('b+fil','fil'),p.name) for p in sorted(RES.glob('values-*')) if (p/'strings_tricks.xml').exists()]
 report={'locales':{},'interfaceMappings':{k:v for k,v in mapping.items() if v},'nativeOnlyKeys':sorted(k for k,v in mapping.items() if not v)}
 for locale,folder in folders:
  translated=resources(RES/folder);values={**base,**translated}
@@ -94,3 +94,7 @@ print('Imported',len(folders),'locales;',len(interface),'interface keys;',len(ca
 # Keep the shared cloud/file labels when regenerating Interface.strings.
 import runpy
 runpy.run_path(str(P/"tools/import_cloud_localizations.py"),run_name="__main__")
+
+# Complete the added Android locales with the native iOS messages.
+parity = runpy.run_path(str(P/"tools/import_language_parity.py"))
+parity["main"](default_refresh_rtl=True)

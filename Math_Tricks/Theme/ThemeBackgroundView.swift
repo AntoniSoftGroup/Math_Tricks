@@ -18,9 +18,12 @@ final class ThemeBackgroundView: UIView {
     private var hostVisible = false
     private var lifecycleActive = true
     private var lastFrame: CFTimeInterval = 0
-    private var transition: (from: UIColor, fromIntensity: Int, progress: Double)?
+    private enum TransitionColors {
+        case timely(from: [UIColor], to: [UIColor])
+        case neon(from: UIColor)
+    }
+    private var transition: (colors: TransitionColors, progress: Double)?
     private var displayedColor = ThemeColor.hex("0D47A1")
-    private var paintedIntensity = 0
     private var timelyHue: CGFloat = 198/360
     private var base: CGGradient?
     private var light: CGGradient?
@@ -31,9 +34,8 @@ final class ThemeBackgroundView: UIView {
     private var timelyParticles: CGImage?
     private var gridScale: CGFloat = 0
     private var neonPaintColor: UIColor?
-    private var timelyPaint: (hue: CGFloat, saturation: CGFloat, brightness: CGFloat)?
-    private var timelyBaseColors: [CGColor] = []
-    private var timelyLightColor = UIColor.clear
+    private var timelyColors: [UIColor] = []
+    fileprivate static let timelyColorSpace = CGColorSpace(name: CGColorSpace.sRGB)!
     private static let neonBase = gradient([ThemeColor.rgb(0x10172C), ThemeColor.rgb(0x060A17), ThemeColor.rgb(0x02030A)], [0,0.45,1])
     private var gridSize = CGSize.zero
     private var bubbles: [[CGFloat]] = []
@@ -87,7 +89,6 @@ final class ThemeBackgroundView: UIView {
         }
         NotificationCenter.default.publisher(for: UIApplication.didReceiveMemoryWarningNotification)
             .sink { [weak self] _ in self?.grid = nil; self?.timelyParticles = nil }.store(in: &observations)
-        updatePaints(color: displayedColor, intensity: palette.intensity)
     }
 
     required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
@@ -100,14 +101,33 @@ final class ThemeBackgroundView: UIView {
             return
         }
         let sameTheme = next.theme == palette.theme
-        let animate = sameTheme && palette.theme.isAnimated && canPresentMotion
-        if !sameTheme { grid = nil; timelyParticles = nil; timelyPaint = nil; base = nil }
-        transition = animate ? (displayedColor, paintedIntensity, 0) : nil
+        let animate = sameTheme && canPresentMotion
+        if !sameTheme { grid = nil; timelyParticles = nil; timelyColors = []; base = nil }
         palette = next
         updateStaticBackground(animated: sameTheme && hostVisible)
-        if !animate { updatePaints(color: next.selected, intensity: next.intensity, force: true) }
+        switch next.theme {
+        case .aurora:
+            let colors = makeTimelyColors(color: next.selected, intensity: next.intensity)
+            if animate && !timelyColors.isEmpty && timelyColors != colors {
+                if case .timely(_, let target)? = transition?.colors, target == colors { break }
+                transition = (.timely(from: timelyColors, to: colors), 0)
+            } else {
+                transition = nil
+                paintTimelyColors(colors)
+            }
+        case .neon:
+            transition = animate ? (.neon(from: displayedColor), 0) : nil
+            if !animate { updateNeonPaints(color: next.selected) }
+        default:
+            transition = nil
+        }
         setNeedsDisplay()
         updateMotion()
+    }
+
+    func isChangingTimelyPalette(to next: ThemePalette) -> Bool {
+        palette.theme == .aurora && next.theme == .aurora
+            && (palette.selected != next.selected || palette.intensity != next.intensity)
     }
 
     func setHostVisible(_ visible: Bool) { hostVisible = visible; updateMotion() }
@@ -182,20 +202,24 @@ final class ThemeBackgroundView: UIView {
     }
 
     fileprivate func frame(_ displayLink: CADisplayLink) {
-        let delta = lastFrame == 0 ? 0 : min(0.1, max(0, displayLink.timestamp - lastFrame))
+        let delta = lastFrame == 0 ? 0 : max(0, displayLink.timestamp - lastFrame)
         lastFrame = displayLink.timestamp
         if var change = transition {
-            change.progress += delta / ThemeColorTransition.duration
-            let t = min(1, change.progress), eased = ThemeColorTransition.eased(t)
-            let color: UIColor
-            if palette.theme == .aurora {
-                let (h,s,v) = ThemeColor.hsv(change.from), (nh,ns,nv) = ThemeColor.hsv(palette.selected)
-                let diff = (nh-h+1.5).truncatingRemainder(dividingBy: 1)-0.5
-                color = UIColor(hue: (h+diff*eased+1).truncatingRemainder(dividingBy: 1), saturation: s+(ns-s)*eased, brightness: v+(nv-v)*eased, alpha: 1)
-            } else { color = ThemeColor.blend(change.from, palette.selected, eased) }
-            updatePaints(color: color, intensity: Int((CGFloat(change.fromIntensity) + CGFloat(palette.intensity-change.fromIntensity)*eased).rounded()), force: t >= 1)
-            if !ThemeMotion.supported { setNeedsDisplay() }
-            transition = t >= 1 ? nil : change
+            switch change.colors {
+            case let .timely(from, to):
+                change.progress += delta / (ThemeMotion.supported ? 0.25 : 0.15)
+                if change.progress >= 1 {
+                    paintTimelyColors(to)
+                } else if delta > 0 {
+                    let eased = ThemeColorTransition.eased(change.progress)
+                    paintTimelyColors(zip(from, to).map { Self.blendTimely($0.0, $0.1, eased) })
+                }
+            case let .neon(from):
+                change.progress += min(0.1, delta) / ThemeColorTransition.duration
+                updateNeonPaints(color: ThemeColor.blend(from, palette.selected, ThemeColorTransition.eased(change.progress)))
+                if !ThemeMotion.supported { setNeedsDisplay() }
+            }
+            transition = change.progress >= 1 ? nil : change
         }
         if transition == nil { updateMotion() }
     }
@@ -204,59 +228,77 @@ final class ThemeBackgroundView: UIView {
         CGGradient(colorsSpace: CGColorSpaceCreateDeviceRGB(), colors: colors.map(\.cgColor) as CFArray, locations: locations)!
     }
 
-    private func updatePaints(color: UIColor, intensity: Int, force: Bool = false) {
+    fileprivate static func timelyGradient(_ colors: [UIColor]) -> CGGradient {
+        CGGradient(colorsSpace: timelyColorSpace, colors: colors.map(\.cgColor) as CFArray, locations: [0, 0.63, 1])!
+    }
+
+    private static func blendTimely(_ from: UIColor, _ to: UIColor, _ progress: CGFloat) -> UIColor {
+        let (r, g, b, _) = ThemeColor.components(from)
+        let (red, green, blue, _) = ThemeColor.components(to)
+        // Android ColorUtils blends byte components and truncates the resulting channel values.
+        func channel(_ start: CGFloat, _ end: CGFloat) -> CGFloat {
+            ((start * 255).rounded() * (1 - progress) + (end * 255).rounded() * progress)
+                .rounded(.down) / 255
+        }
+        return UIColor(red: channel(r, red), green: channel(g, green), blue: channel(b, blue), alpha: 1)
+    }
+
+    private func updateNeonPaints(color: UIColor) {
         displayedColor = color
-        paintedIntensity = intensity
-        if palette.theme == .neon {
-            if neonPaintColor == color && base != nil { return }
-            neonPaintColor = color
-            base = Self.neonBase
-            if ThemeMotion.supported {
-                updateNeonLayers()
-                return
+        if neonPaintColor == color && base != nil { return }
+        neonPaintColor = color
+        base = Self.neonBase
+        if ThemeMotion.supported {
+            updateNeonLayers()
+            return
+        }
+        let (h,s,v) = ThemeColor.hsv(color)
+        let other = UIColor(hue: (h-25/360+1).truncatingRemainder(dividingBy: 1), saturation: s, brightness: v, alpha: 1)
+        secondary = Self.gradient([other.withAlphaComponent(56/255), other.withAlphaComponent(0)], [0,1])
+        light = Self.gradient([color.withAlphaComponent(30/255), color.withAlphaComponent(0)], [0,1])
+        glow = Self.gradient([color, color.withAlphaComponent(0)], [0,1])
+        streak = Self.gradient([.clear, color.withAlphaComponent(38/255), color.withAlphaComponent(217/255), .white, color.withAlphaComponent(178/255), .clear], [0,0.2,0.5,0.7,0.8,1])
+    }
+
+    private func makeTimelyColors(color: UIColor, intensity: Int) -> [UIColor] {
+        var (h,s,_) = ThemeColor.hsv(color)
+        if s == 0 { h = timelyHue } else if h >= 0.5 && h < 2/3 { h = min(2/3, h+12/360) }
+        timelyHue = h
+        let mapped = AppTheme.aurora.mappedIntensity(intensity)
+        let saturation = min(1, mapped*2), brightness = min(1, (1-mapped)*2)
+        func hsvColor(_ saturation: CGFloat, _ brightness: CGFloat) -> UIColor {
+            let color = UIColor(hue: h, saturation: saturation, brightness: brightness, alpha: 1)
+            let (r, g, b, _) = ThemeColor.components(color)
+            return UIColor(red: (r * 255).rounded() / 255, green: (g * 255).rounded() / 255,
+                           blue: (b * 255).rounded() / 255, alpha: 1)
+        }
+        func tone(_ sat: CGFloat, _ value: CGFloat) -> UIColor {
+            var v = value
+            var result = hsvColor(sat * saturation, v)
+            while 1.05 / (ThemeColor.luminance(result)+0.05) < 5.6 {
+                v *= 0.96
+                result = hsvColor(sat * saturation, v)
             }
-            let (h,s,v) = ThemeColor.hsv(color)
-            let other = UIColor(hue: (h-25/360+1).truncatingRemainder(dividingBy: 1), saturation: s, brightness: v, alpha: 1)
-            secondary = Self.gradient([other.withAlphaComponent(56/255), other.withAlphaComponent(0)], [0,1])
-            light = Self.gradient([color.withAlphaComponent(30/255), color.withAlphaComponent(0)], [0,1])
-            glow = Self.gradient([color, color.withAlphaComponent(0)], [0,1])
-            streak = Self.gradient([.clear, color.withAlphaComponent(38/255), color.withAlphaComponent(217/255), .white, color.withAlphaComponent(178/255), .clear], [0,0.2,0.5,0.7,0.8,1])
-        } else if palette.theme == .aurora {
-            var (h,s,_) = ThemeColor.hsv(color)
-            if s == 0 { h = timelyHue } else if h >= 0.5 && h < 2/3 { h = min(2/3, h+12/360) }
-            timelyHue = h
-            let mapped = AppTheme.aurora.mappedIntensity(intensity)
-            let saturation = min(1, mapped*2), brightness = min(1, (1-mapped)*2)
-            if !force, let painted = timelyPaint {
-                let hueDelta = abs(h-painted.hue)
-                if min(hueDelta, 1-hueDelta) < 0.15/360 && abs(saturation-painted.saturation) < 0.001 && abs(brightness-painted.brightness) < 0.001 { return }
-            }
-            timelyPaint = (h, saturation, brightness)
-            func tone(_ sat: CGFloat, _ value: CGFloat) -> UIColor {
-                var v = value
-                var result = UIColor(hue: h, saturation: sat*saturation, brightness: v, alpha: 1)
-                while 1.05 / (ThemeColor.luminance(result)+0.05) < 5.6 {
-                    v *= 0.96
-                    result = UIColor(hue: h, saturation: sat*saturation, brightness: v, alpha: 1)
-                }
-                result = ThemeColor.blend(result, .white, 1-saturation)
-                return ThemeColor.blend(.black, result, brightness)
-            }
-            let colors = [tone(0.82,0.13), tone(0.9,0.43), tone(0.88,0.25)]
-            let bright = tone(0.82,0.78)
-            timelyBaseColors = colors.map(\.cgColor)
-            timelyLightColor = bright
-            if !ThemeMotion.supported {
-                base = Self.gradient(colors, [0,0.63,1])
-                light = Self.gradient([bright, bright.withAlphaComponent(160/255), bright.withAlphaComponent(0)], [0,0.42,1])
-            }
+            result = Self.blendTimely(result, .white, 1 - saturation)
+            return Self.blendTimely(.black, result, brightness)
+        }
+        return [tone(0.82, 0.16), tone(0.9, 0.49), tone(0.88, 0.35)]
+    }
+
+    private func paintTimelyColors(_ colors: [UIColor]) {
+        guard colors != timelyColors else { return }
+        timelyColors = colors
+        if ThemeMotion.supported {
             updateTimelyLayers()
+        } else {
+            base = Self.timelyGradient(colors)
+            setNeedsDisplay()
         }
     }
 
     private func updateTimelyLayers() {
         guard ThemeMotion.supported, palette.theme == .aurora, !bounds.isEmpty else { return }
-        timelyLayers.configure(size: bounds.size, baseColors: timelyBaseColors, lightColor: timelyLightColor,
+        timelyLayers.configure(size: bounds.size, baseColors: timelyColors,
                                bubble: bubbleGradient, comet: cometGradient,
                                bubbles: bubbles, comets: comets)
     }
@@ -277,24 +319,19 @@ final class ThemeBackgroundView: UIView {
     override func draw(_ rect: CGRect) {
         guard let context = UIGraphicsGetCurrentContext(), bounds.width > 0, bounds.height > 0 else { return }
         let w = bounds.width, h = bounds.height
+        if palette.theme == .aurora, !ThemeMotion.supported, let base {
+            drawStaticTimely(context, base: base, w, h)
+            return
+        }
         context.setFillColor(palette.background.cgColor)
         context.fill(bounds)
-        switch palette.theme {
-        case .neon:
-            if !ThemeMotion.supported { drawStaticNeon(context, w, h) }
-        case .aurora:
-            if !ThemeMotion.supported { drawStaticTimely(context, w, h) }
-        default: break // Android's current Aura Light/Dark have zero decorative blobs.
-        }
+        if palette.theme == .neon && !ThemeMotion.supported { drawStaticNeon(context, w, h) }
     }
 
     /// Old devices keep the complete Timely appearance without an animation loop.
-    private func drawStaticTimely(_ c: CGContext, _ w: CGFloat, _ h: CGFloat) {
-        if let base {
-            c.drawLinearGradient(base, start: .zero, end: CGPoint(x: w, y: h),
-                                 options: [.drawsBeforeStartLocation, .drawsAfterEndLocation])
-        }
-        radial(c, light, x: w * 0.87, y: h * 0.92, radius: max(w, h) * 0.9, alpha: 205.0 / 255)
+    private func drawStaticTimely(_ c: CGContext, base: CGGradient, _ w: CGFloat, _ h: CGFloat) {
+        c.drawLinearGradient(base, start: .zero, end: CGPoint(x: w, y: h),
+                             options: [.drawsBeforeStartLocation, .drawsAfterEndLocation])
         if timelyParticles == nil {
             let format = UIGraphicsImageRendererFormat()
             format.scale = contentScaleFactor; format.opaque = false
@@ -314,12 +351,16 @@ final class ThemeBackgroundView: UIView {
             let r = short * bubble[2]
             let x = w * (bubble[0] + 0.035 * sin(bubble[1] * 12))
             let y = h + r * 2 - bubble[1] * (h + r * 4)
+            guard x + r >= 0, x - r <= w, y + r >= 0, y - r <= h else { continue }
             radial(c, bubbleGradient, x: x, y: y, radius: r, alpha: bubble[4])
         }
+        let thickness = max(0.8, short * 0.0018)
         for comet in comets {
             let progress = comet[0], length = w * comet[3]
             let x = -length + progress * (w + length * 2), y = h * comet[1]
-            let thickness = max(0.8, short * 0.0018), fade = pow(sin(progress * .pi), 2)
+            let tipRadius = thickness * 0.8
+            guard x + tipRadius + 1 >= 0, min(x - length, x - tipRadius) - 1 <= w else { continue }
+            let fade = pow(sin(progress * .pi), 2)
             c.saveGState()
             c.addPath(UIBezierPath(roundedRect: CGRect(x: x - length, y: y, width: length, height: thickness),
                                   cornerRadius: thickness).cgPath)
@@ -590,56 +631,48 @@ private final class NeonBackgroundLayers: AnimatedBackgroundLayers {
 }
 
 private final class TimelyBackgroundLayers: AnimatedBackgroundLayers {
-    private let backdrop = CAGradientLayer()
-    private let illumination = CALayer()
+    private let backdrop = CALayer()
     private var preparedSize = CGSize.zero
-    private var preparedBaseColors: [CGColor] = []
-    private var preparedLightColor: UIColor?
+    private var preparedBaseColors: [UIColor] = []
+    private var bubbleImage: CGImage?
+    private var cometImage: CGImage?
 
     override init() {
         super.init()
         masksToBounds = true
         addSublayer(backdrop)
-        addSublayer(illumination)
-        backdrop.locations = [0, 0.63, 1]
-        backdrop.startPoint = .zero; backdrop.endPoint = CGPoint(x: 1, y: 1)
-        let colors = [UIColor.white.cgColor, UIColor.white.withAlphaComponent(160.0 / 255).cgColor,
-                      UIColor.clear.cgColor] as CFArray
-        let gradient = CGGradient(colorsSpace: CGColorSpaceCreateDeviceRGB(), colors: colors, locations: [0, 0.42, 1])
-        let mask = CALayer()
-        mask.contents = texture(size: CGSize(width: 256, height: 256), gradient: gradient, radial: true)
-        illumination.mask = mask
+        backdrop.isOpaque = true
     }
     override init(layer: Any) { super.init(layer: layer) }
     required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
 
-    func configure(size: CGSize, baseColors: [CGColor], lightColor: UIColor, bubble: CGGradient,
+    func configure(size: CGSize, baseColors: [UIColor], bubble: CGGradient,
                    comet: CGGradient, bubbles: [[CGFloat]], comets: [[CGFloat]]) {
         let resized = preparedSize != size
-        guard resized || baseColors != preparedBaseColors || lightColor != preparedLightColor else { return }
+        let colorChanged = baseColors != preparedBaseColors
+        guard resized || colorChanged else { return }
         CATransaction.begin(); CATransaction.setDisableActions(true)
         defer { CATransaction.commit() }
-        frame = CGRect(origin: .zero, size: size)
-        backdrop.frame = bounds
-        backdrop.colors = baseColors
-        illumination.backgroundColor = lightColor.cgColor
-        preparedBaseColors = baseColors; preparedLightColor = lightColor
+        if colorChanged {
+            backdrop.contents = gradientStrip(baseColors)
+            preparedBaseColors = baseColors
+        }
         guard resized else { return }
+        frame = CGRect(origin: .zero, size: size)
         preparedSize = size
-        sublayers?.filter { $0 !== backdrop && $0 !== illumination }.forEach { $0.removeFromSuperlayer() }
-        let w = size.width, h = size.height, short = min(w, h), radius = max(w, h) * 0.9
-        illumination.bounds = CGRect(x: 0, y: 0, width: radius * 2, height: radius * 2)
-        illumination.mask?.frame = illumination.bounds
-        illumination.position = CGPoint(x: w * 0.87, y: h * 0.8)
-        cycle(illumination, key: "position.x", duration: 2 * .pi / 0.095,
-              values: (0...180).map { w * (0.87 + sin(CGFloat($0) / 180 * 2 * .pi) * 0.13) })
-        cycle(illumination, key: "position.y", duration: 2 * .pi / 0.075,
-              values: (0...180).map { h * (0.8 + cos(CGFloat($0) / 180 * 2 * .pi) * 0.12) })
-        cycle(illumination, key: "transform.scale", duration: 2 * .pi / 0.17,
-              values: (0...120).map { 1 + sin(Double($0) / 120 * 2 * .pi) * 0.07 / 0.9 })
-        cycle(illumination, key: "opacity", duration: 2 * .pi / 0.17,
-              values: (0...120).map { (205 + sin(Double($0) / 120 * 2 * .pi) * 25) / 255 })
-        let bubbleImage = texture(size: CGSize(width: 128, height: 128), gradient: bubble, radial: true)
+        sublayers?.filter { $0 !== backdrop }.forEach { $0.removeFromSuperlayer() }
+        let w = size.width, h = size.height, short = min(w, h)
+        // Match Android's pixel-space diagonal. The strip spans the projection of the view on both axes.
+        let diagonal = hypot(w, h)
+        backdrop.bounds = CGRect(x: 0, y: 0, width: diagonal, height: 2 * w * h / diagonal + 2)
+        backdrop.position = CGPoint(x: w / 2, y: h / 2)
+        backdrop.setAffineTransform(CGAffineTransform(rotationAngle: atan2(h, w)))
+        if bubbleImage == nil {
+            bubbleImage = texture(size: CGSize(width: 128, height: 128), gradient: bubble, radial: true)
+        }
+        if cometImage == nil {
+            cometImage = texture(size: CGSize(width: 256, height: 4), gradient: comet, radial: false)
+        }
         for particle in bubbles {
             let sprite = CALayer(), r = short * particle[2], period = Double(particle[3])
             sprite.contents = bubbleImage; sprite.opacity = Float(particle[4])
@@ -654,7 +687,6 @@ private final class TimelyBackgroundLayers: AnimatedBackgroundLayers {
             }
             cycle(sprite, key: "position", duration: period, values: positions, phase: Double(particle[1]))
         }
-        let cometImage = texture(size: CGSize(width: 256, height: 4), gradient: comet, radial: false)
         for particle in comets {
             let sprite = CALayer(), length = w * particle[3], thickness = max(0.8, short * 0.0018)
             sprite.bounds = CGRect(x: 0, y: 0, width: length, height: thickness)
@@ -677,5 +709,17 @@ private final class TimelyBackgroundLayers: AnimatedBackgroundLayers {
                   values: (0...120).map { 120.0 / 255 * pow(sin(Double($0) / 120 * .pi), 2) },
                   phase: Double(particle[0]))
         }
+    }
+
+    private func gradientStrip(_ colors: [UIColor]) -> CGImage? {
+        guard !colors.isEmpty else { return nil }
+        // Interpolate in sRGB once per palette change. Core Animation stretches only this small texture.
+        let width = 512
+        guard let context = CGContext(data: nil, width: width, height: 1, bitsPerComponent: 8,
+                                      bytesPerRow: width * 4, space: ThemeBackgroundView.timelyColorSpace,
+                                      bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue) else { return nil }
+        context.drawLinearGradient(ThemeBackgroundView.timelyGradient(colors), start: .zero,
+                                   end: CGPoint(x: CGFloat(width), y: 0), options: [])
+        return context.makeImage()
     }
 }

@@ -5,6 +5,7 @@ nonisolated extension CloudProgress {
     init(archive: ProgressArchive) throws {
         let android = try AndroidProgressArchive.decode(archive.androidEncoded(forCloud:true))
         try self.init(android: android)
+        customTraining = try archive.customTraining ?? android.customTraining.map { try TrainingCloudContent.decode(Data($0.utf8)) }
     }
 
     init(android: AndroidProgressArchive) throws {
@@ -110,7 +111,7 @@ nonisolated extension CloudProgress {
             "android/" + SHA256.hash(data:Data(("ios-session/" + session.id).utf8)).prefix(16).map { String(format:"%02x",$0) }.joined()
         })
         let result = ProgressArchive(state:projectedState,tricks:projected.tricks,levels:projected.levels,sessions:sessions,multiplayer:multiplayer,
-            historicalGraphs:projected.historicalGraphs.filter { !nativeGraphIDs.contains($0.sourceID) },androidBackup:android)
+            historicalGraphs:projected.historicalGraphs.filter { !nativeGraphIDs.contains($0.sourceID) },androidBackup:android,customTraining:customTraining)
         try result.validate()
         return result
     }

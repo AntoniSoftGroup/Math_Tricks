@@ -4,7 +4,7 @@
 "example_statistics_all" = "অঙ্কের পরিসংখ্যান";
 "example_statistics_average" = "গড় সময়";
 "example_statistics_boolean" = "সঠিক / ভুল";
-"example_statistics_choices" = "৪টি বিকল্প";
+"example_statistics_choices" = "4টি বিকল্প";
 "example_statistics_clean" = "ভুল বা ইঙ্গিত ছাড়া";
 "example_statistics_clean_value" = "%1$lld · %2$@%%";
 "example_statistics_counts_note" = "গণনায় সম্পূর্ণ ও এড়ানো অঙ্ক অন্তর্ভুক্ত থাকে। গড় সময় শুধু সাহায্য ছাড়া নির্ভুল সমাধান থেকে হিসাব করা হয়।";
@@ -107,10 +107,10 @@
 "results_stars_earned" = "তারা: %1$lld / 3";
 "results_status_correct" = "Solved without mistakes";
 "results_status_incorrect" = "Needed a correction or help";
-"results_store_download_count" = "১ কোটি+";
+"results_store_download_count" = "1 কোটি+";
 "results_store_downloads" = "ডাউনলোড";
 "results_store_rating" = "%1$@ ★";
-"results_store_reviews" = "৩.৮৮ লাখ রিভিউ";
+"results_store_reviews" = "3.88 লাখ রিভিউ";
 "results_time_per_question" = "Time per question";
 "results_total_time" = "মোট সময়";
 "results_training" = "বিভাগ অনুযায়ী অনুশীলন";
@@ -165,7 +165,7 @@
 "statistics_previous_page" = "আগের পৃষ্ঠা";
 "statistics_previous_score" = "Score, previous → now: %1$lld → %2$lld";
 "statistics_previous_solved" = "Without hints, previous → now: %1$lld → %2$lld";
-"statistics_range_note" = "পরিসংখ্যান প্রতি ১০ লেভেলের দলে রাখা হয়। ভুল বা ইঙ্গিত ছাড়া সমাধান থেকে গড় হিসাব করা হয়।";
+"statistics_range_note" = "পরিসংখ্যান প্রতি 10 লেভেলের দলে রাখা হয়। ভুল বা ইঙ্গিত ছাড়া সমাধান থেকে গড় হিসাব করা হয়।";
 "statistics_score_result" = "Score: %1$lld";
 "statistics_seconds" = "%1$@ সেকেন্ড";
 "statistics_share" = "Share with a friend";
@@ -193,7 +193,7 @@
 "theme_font_sans_serif_light" = "sans-serif-light";
 "theme_font_sans_serif_medium" = "sans-serif-medium";
 "theme_font_size_current" = "বর্তমান ফন্টের আকার: %1$lld%%";
-"theme_picker_apply" = "Apply theme";
+"theme_picker_apply" = "থিম প্রয়োগ করুন";
 "theme_picker_back" = "Back";
 "theme_picker_color" = "Accent color";
 "theme_picker_intensity" = "রঙের তীব্রতা";

@@ -13,7 +13,12 @@ nonisolated enum AppSound: String, CaseIterable, Sendable {
     case error, wrong
     case switchNumpad = "switch_numpad"
 
-    var fileExtension: String { self == .error ? "wav" : "mp3" }
+    var fileExtension: String {
+        switch self {
+        case .error, .levelComplete: "wav"
+        default: "mp3"
+        }
+    }
 }
 
 enum AppHaptic {

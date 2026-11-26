@@ -3,7 +3,7 @@ import UIKit
 nonisolated enum MathExpressionFormatter {
     private static let numberLock=NSLock()
     nonisolated(unsafe) private static let numberFormatter: NumberFormatter = {
-        let formatter = NumberFormatter(); formatter.locale = .autoupdatingCurrent
+        let formatter = NumberFormatter(); formatter.locale = AppNumberNotation.locale
         formatter.minimumFractionDigits = 0; formatter.maximumFractionDigits = 2; formatter.usesGroupingSeparator = false
         return formatter
     }()

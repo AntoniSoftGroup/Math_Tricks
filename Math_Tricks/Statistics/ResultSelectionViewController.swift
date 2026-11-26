@@ -20,11 +20,19 @@ final class ResultSelectionViewController: AppDuoViewController {
         let palette=ThemePalette(settings:settings),fontSettings=settings
         card.backgroundColor=palette.dialogBackground;card.layer.cornerRadius=anchor == nil ? 20 : 4
         card.layer.shadowColor=UIColor.black.cgColor;card.layer.shadowOpacity=0.3;card.layer.shadowRadius=8;card.layer.shadowOffset=CGSize(width:0,height:4)
-        view.addSubview(card);card.addSubview(scroll)
+        view.addSubview(card)
+        if palette.theme == .aurora {
+            let surface = ThemeSurfaceView(.dialog, dialogCornerRadius: card.layer.cornerRadius)
+            surface.apply(settings: settings)
+            ResultUI.pin(surface, in: card)
+        }
+        card.addSubview(scroll)
         heading.text=title;heading.numberOfLines=0;heading.textColor=palette.text;heading.font=ResultUI.font(20,settings:settings,weight:500);heading.accessibilityTraits = .header
         heading.isHidden=anchor != nil;card.addSubview(heading)
         cancel.setTitle(CatalogText.ui("cancel"),for:.normal);cancel.titleLabel?.font=ResultUI.font(16,settings:settings);cancel.tintColor=palette.accent
         cancel.isHidden=anchor != nil;cancel.addAction(UIAction { [weak self] _ in self?.dismiss(animated:false) },for:.touchUpInside);card.addSubview(cancel)
+        let listHighlight = AppListHighlightView.color(settings: settings)
+        let highlight = palette.theme == .aurora ? listHighlight.withAlphaComponent(0.15) : listHighlight
         for (index,value) in values.enumerated() {
             let button=UIButton(type:.system)
             var config=UIButton.Configuration.plain();config.title=value;config.baseForegroundColor=palette.text;config.contentInsets=NSDirectionalEdgeInsets(top:12,leading:16,bottom:12,trailing:16);config.titleLineBreakMode = .byWordWrapping
@@ -32,7 +40,6 @@ final class ResultSelectionViewController: AppDuoViewController {
             if anchor == nil {config.image=radio(selected:index==selection,color:index==selection ? palette.accent : palette.secondary);config.imagePadding=24}
             button.configuration=config;button.contentHorizontalAlignment = .leading
             button.accessibilityTraits=index==selection ? [.button,.selected] : [.button]
-            let highlight = AppListHighlightView.color(settings: settings)
             let selectedColor: UIColor = anchor != nil && index == selection ? highlight : .clear
             button.configurationUpdateHandler = { button in
                 var configuration = button.configuration

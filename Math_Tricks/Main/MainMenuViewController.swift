@@ -6,6 +6,7 @@ final class MainMenuViewController: AppDuoViewController {
     private weak var router: AppRouter?
     private let data: AppDataStore
     private var observation: AnyCancellable?
+    private var cloudObservation: AnyCancellable?
     private var proPurchaseTask: Task<Void,Never>?
     private var settings = AppSettings()
     private var previewSettings: AppSettings?
@@ -15,6 +16,20 @@ final class MainMenuViewController: AppDuoViewController {
     private var footerWidths:[NSLayoutConstraint]=[]
     private let layoutContainer = UIView()
     private let header = AppDuoAvoidingView()
+    private let cloudConflictStatus = AppLabel(.caption)
+    private lazy var cloudConflictNotice: UIStackView = {
+        cloudConflictStatus.text = CloudText.text("conflictPaused")
+        cloudConflictStatus.textAlignment = .center
+        cloudConflictStatus.numberOfLines = 0
+        let help = button(CloudText.text("progressHelp"), kind: .dialog) { [weak self] in
+            self?.showProgressHelp()
+        }
+        help.label.numberOfLines = 0
+        help.accessibilityIdentifier = "main.progressHelp"
+        let notice = stack(.vertical, [cloudConflictStatus, help], spacing: 2)
+        notice.accessibilityIdentifier = "main.cloudConflict"
+        return notice
+    }()
     private let dailyPanel = AppDuoAvoidingView()
     private let dailyDetails = UIView()
     private let dailyContents = UIStackView()
@@ -50,7 +65,6 @@ final class MainMenuViewController: AppDuoViewController {
         menu("activity_main_b_Start", .singlePlayer, .gameModes),
         menu("activity_main_b_Teamwise", .multiplayer, .multiplayer),
         menu("activity_main_b_Training", .training, .tricks),
-        menu("activity_main_b_by_heart", .byHeart, .byHeart),
         menu("example_statistics_title", .statistics, .statistics)
     ]
 
@@ -97,7 +111,70 @@ final class MainMenuViewController: AppDuoViewController {
         instagram.label.numberOfLines=2
         instagram.label.lineBreakMode = .byWordWrapping
         if previewSettings != nil {view.isUserInteractionEnabled=false;render(nil)}
-        else {observation = data.$snapshot.sink { [weak self] progress in self?.render(progress) }}
+        else {
+            observation = data.$snapshot.sink { [weak self] progress in self?.render(progress) }
+            cloudObservation = NotificationCenter.default.publisher(for: CloudSync.changed)
+                .sink { [weak self] _ in self?.updateCloudProgressNotice() }
+        }
+    }
+
+    private func updateCloudProgressNotice() {
+        guard previewSettings == nil else {
+            cloudConflictNotice.isHidden = true
+            return
+        }
+        let cloud = CloudSync.shared
+        let paused = cloud.conflict != nil || cloud.automaticSyncPauseReason != nil || cloud.progressError == .missingKnownBackup
+        cloudConflictStatus.isHidden = !paused
+        cloudConflictNotice.isHidden = !paused && cloud.progressError == nil
+    }
+
+    private func showProgressHelp() {
+        let cloud = CloudSync.shared
+        if cloud.conflict != nil {
+            CloudConflictDialog.show(from: self)
+            return
+        }
+        let suppressionKey = "cloud.hideProgressHelp"
+        if UserDefaults.standard.bool(forKey: suppressionKey) {
+            router?.show(.cloud)
+            return
+        }
+        var paragraphs: [String] = []
+        if let pause = cloud.automaticSyncPauseReason {
+            switch pause {
+            case .progressReset: paragraphs.append(CloudText.text("progressHelpResetPaused"))
+            case .fileRestore: paragraphs.append(CloudText.text("progressHelpFilePaused"))
+            case .previous: break
+            }
+            paragraphs.append(String(format: CloudText.text("progressHelpResume"), CloudText.text("save"), CloudText.text("restore")))
+        }
+        if let error = cloud.progressError {
+            paragraphs.append(error.localizedDescription)
+            switch error {
+            case .unavailable, .signIn:
+                paragraphs.append(CloudText.text("progressHelpConnection"))
+            case .accountChanged, .linkedElsewhere:
+                paragraphs.append(CloudText.text("progressHelpBackup"))
+            case .invalid, .missingKnownBackup:
+                paragraphs.append(CloudText.text("progressHelpRecover"))
+            case .missing:
+                paragraphs.append(String(format: CloudText.text("progressHelpCreate"), CloudText.text("save")))
+            case .tooLarge:
+                paragraphs.append(CloudText.text("progressHelpExport"))
+            case .changed:
+                break
+            }
+        }
+        guard !paragraphs.isEmpty, presentedViewController == nil else { return }
+        present(AppDialogViewController(title: CloudText.text("progressHelp"),
+            message: paragraphs.joined(separator: "\n\n"), actions: [
+                .init(title: CloudText.text("later"), handler: {}, isSecondary: true),
+                .init(title: CloudText.text("dontShowAgain"), handler: {
+                    UserDefaults.standard.set(true, forKey: suppressionKey)
+                }, isSecondary: true),
+                .init(title: CloudText.text("title"), handler: { [weak self] in self?.router?.show(.cloud) })
+            ], data: data), animated: false)
     }
 
     private func button(_ title: String, icon: AppIcon? = nil, trailing: AppIcon? = nil, kind: AppButton.Kind, action: @escaping () -> Void) -> AppButton {
@@ -148,8 +225,14 @@ final class MainMenuViewController: AppDuoViewController {
     private func buildHeader() {
         solvedLabel.textAlignment = .center
         solvedLabel.accessibilityIdentifier="main.totalSolved"
-        let solved=stack(.horizontal,[totalLeaderboard,solvedLabel])
+        let solved=stack(.horizontal,[solvedLabel])
         solved.alignment = .center;solved.spacing=5
+        if AppStoreRegion.allowsServices {
+            solved.insertArrangedSubview(totalLeaderboard, at: 0)
+            totalLeaderboard.setContentInsets(UIEdgeInsets(top:8,left:4,bottom:8,right:4))
+            totalLeaderboard.widthAnchor.constraint(equalToConstant:48).isActive = true
+            headerButtons = [totalLeaderboard]
+        }
         let row=stack(.horizontal,[solved,buy,settingsButton])
         row.alignment = .fill
         pin(row,in:header)
@@ -158,16 +241,15 @@ final class MainMenuViewController: AppDuoViewController {
         settingsWidth=settingsButton.widthAnchor.constraint(equalToConstant:60)
         NSLayoutConstraint.activate([
             header.heightAnchor.constraint(greaterThanOrEqualToConstant:AppMetrics.headerHeight),
-            settingsWidth!,totalLeaderboard.widthAnchor.constraint(equalToConstant:48)
+            settingsWidth!
         ])
         buy.label.numberOfLines=3;buy.label.lineBreakMode = .byWordWrapping
         buy.setContentInsets(UIEdgeInsets(top:10,left:10,bottom:10,right:10))
-        for item in [totalLeaderboard,settingsButton,graph,dailyLeaderboard] {
+        for item in [settingsButton,graph] {
             item.setContentInsets(UIEdgeInsets(top:8,left:4,bottom:8,right:4))
         }
         buy.accessibilityIdentifier="main.buyFullVersion"
         settingsButton.accessibilityIdentifier="main.settings"
-        headerButtons=[totalLeaderboard]
     }
     private func buildDailyPanel() {
         dailyContents.axis = .vertical; dailyContents.spacing = 0
@@ -180,9 +262,13 @@ final class MainMenuViewController: AppDuoViewController {
             item.setContentInsets(UIEdgeInsets(top:8,left:8,bottom:8,right:8))
         }
         dailyControls.addArrangedSubview(dailyActions)
-        dailyControls.addArrangedSubview(graph); dailyControls.addArrangedSubview(dailyLeaderboard)
+        dailyControls.addArrangedSubview(graph)
         graph.widthAnchor.constraint(equalToConstant: 48).isActive = true
-        dailyLeaderboard.widthAnchor.constraint(equalToConstant: 48).isActive = true
+        if AppStoreRegion.allowsServices {
+            dailyControls.addArrangedSubview(dailyLeaderboard)
+            dailyLeaderboard.setContentInsets(UIEdgeInsets(top:8,left:4,bottom:8,right:4))
+            dailyLeaderboard.widthAnchor.constraint(equalToConstant: 48).isActive = true
+        }
         dailyContents.addArrangedSubview(dailyControls)
         counts.axis = .horizontal; counts.distribution = .fillEqually
         counts.addArrangedSubview(days); counts.addArrangedSubview(today)
@@ -260,10 +346,8 @@ final class MainMenuViewController: AppDuoViewController {
             buy.accessibilityLabel = AppPurchases.text("pro.active")
             return
         }
-        let price = previewSettings == nil ? AppPurchases.shared.fullVersionPrice : nil
-        let suffix = price.map { " " + $0 } ?? ""
-        let full = MainText.text("activity_main_b_buy_pro") + suffix
-        let short = MainText.text("activity_main_b_buy_pro_short") + suffix
+        let full = MainText.text("activity_main_b_buy_pro")
+        let short = MainText.text("activity_main_b_buy_pro_short")
         let lines=landscape ? 1 : 3
         func height(_ text: String) -> CGFloat {
             (text as NSString).boundingRect(with:CGSize(width:width,height:.greatestFiniteMagnitude),options:[.usesLineFragmentOrigin,.usesFontLeading],attributes:[.font:buy.label.font as Any],context:nil).height
@@ -281,8 +365,9 @@ final class MainMenuViewController: AppDuoViewController {
         headerGroupWidth?.isActive = !hasFullVersion
         settingsWidth?.constant=AndroidDimensions.value("ll_head",traits:traitCollection,size:view.bounds.size,fallback:60)
         layoutContainer.subviews.forEach { $0.removeFromSuperview() }
-        days.textAlignment = .right
-        today.textAlignment = .right
+        let streakAlignment: NSTextAlignment = view.effectiveUserInterfaceLayoutDirection == .rightToLeft ? .right : landscape ? .left : .right
+        days.textAlignment = streakAlignment
+        today.textAlignment = streakAlignment
 
         if landscape || lastDuoInnerLayout {
             // The inner Duo display keeps the same two groups even when flat.
@@ -350,11 +435,12 @@ final class MainMenuViewController: AppDuoViewController {
     private func buildMenu(in scroll: AppScrollView, size: CGSize, includesSecondaryActions: Bool = true) {
         let menuArea = UIView()
         let buttons = includesSecondaryActions ? primary : Array(primary.dropLast())
-        let menu = stack(.vertical, buttons)
-        if includesSecondaryActions {
-            menu.setCustomSpacing(AndroidDimensions.value("b_setttings_padding_bottom",traits:traitCollection,size:size,fallback:25),after:primary.last!)
-            menu.addArrangedSubview(makeLinksFooter(size: size))
-        }
+        let mainActions = stack(.vertical, buttons)
+        mainActions.addArrangedSubview(cloudConflictNotice)
+        let menu = includesSecondaryActions
+            ? stack(.vertical, [mainActions, makeLinksFooter(size: size)],
+                    spacing: AndroidDimensions.value("b_setttings_padding_bottom", traits: traitCollection, size: size, fallback: 25))
+            : mainActions
         menu.translatesAutoresizingMaskIntoConstraints=false;menuArea.addSubview(menu)
         let margin=AndroidDimensions.value("a_main_ll_b_margins",traits:traitCollection,size:size,fallback:40)
         NSLayoutConstraint.activate([
@@ -387,6 +473,9 @@ final class MainMenuViewController: AppDuoViewController {
     private func render(_ progress: ProgressState?) {
         settings = previewSettings ?? progress?.settings ?? AppSettings()
         let palette = ThemePalette(settings: settings)
+        updateCloudProgressNotice()
+        cloudConflictStatus.apply(settings: settings)
+        cloudConflictStatus.textColor = palette.text
         themedButtons.forEach { $0.apply(settings: settings) }
         buy.setIconsHidden(hasFullVersion)
         let horizontalPadding: CGFloat = hasFullVersion ? 8 : 10

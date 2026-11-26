@@ -5,7 +5,7 @@ final class ColorSpectrumControl: UIControl {
     private static let colors: [UIColor] = [0xB71C1C,0xBF360C,0xBA8700,0x558B2F,0x1B5E20,0x00838F,0x1565C0,0x3F51B5,0x6A1B9A,0xAD1457].map { ThemeColor.rgb($0) }
     private static let stops: [CGFloat] = [0,0.10,0.20,0.32,0.43,0.55,0.68,0.79,0.90,1]
     private var intensityBase: UIColor?
-    private var range: ClosedRange<CGFloat> = 0...1
+    private var intensityTheme: AppTheme = .light
     private(set) var position: CGFloat = 0
     private(set) var color = ThemeColor.hex("0D47A1")
     private var gradient: CGGradient?
@@ -38,16 +38,16 @@ final class ColorSpectrumControl: UIControl {
     }
 
     func setIntensity(base: UIColor, theme: AppTheme, percent: Int) {
-        let changed = intensityBase != base || range != theme.intensityRange
+        let changed = intensityBase != base || intensityTheme != theme
         intensityBase = base
-        range = theme.intensityRange
-        position = CGFloat(percent)/100
+        intensityTheme = theme
+        position = CGFloat(theme.clampedIntensity(percent)) / 100
         color = colorAt(position)
         if changed { updateGradient() } else { updateValue() }
     }
 
     private func colorAt(_ p: CGFloat) -> UIColor {
-        if let intensityBase { return ThemeColor.intensity(intensityBase, range.lowerBound+(range.upperBound-range.lowerBound)*p) }
+        if let intensityBase { return ThemeColor.intensity(intensityBase, intensityTheme.mappedIntensity(at: p)) }
         for i in 1..<Self.stops.count where p <= Self.stops[i] {
             return ThemeColor.blend(Self.colors[i-1],Self.colors[i],(p-Self.stops[i-1])/(Self.stops[i]-Self.stops[i-1]))
         }
@@ -56,11 +56,9 @@ final class ColorSpectrumControl: UIControl {
 
     private func updateGradient() {
         let colors: [UIColor], stops: [CGFloat]
-        if let intensityBase {
-            if range.lowerBound < 0.5 && range.upperBound > 0.5 {
-                colors = [colorAt(0),intensityBase,colorAt(1)]
-                stops = [0,(0.5-range.lowerBound)/(range.upperBound-range.lowerBound),1]
-            } else { colors = [colorAt(0),colorAt(1)]; stops = [0,1] }
+        if intensityBase != nil {
+            stops = intensityTheme.intensitySliderStops
+            colors = stops.map(colorAt)
         } else { colors = Self.colors; stops = Self.stops }
         gradient = CGGradient(colorsSpace: CGColorSpaceCreateDeviceRGB(), colors: colors.map(\.cgColor) as CFArray, locations: stops)
         updateValue()
@@ -77,7 +75,7 @@ final class ColorSpectrumControl: UIControl {
         context.clip()
         context.drawLinearGradient(gradient, start: CGPoint(x:rtl ? track.maxX : track.minX,y:0), end: CGPoint(x:rtl ? track.minX : track.maxX,y:0),options:[])
         context.restoreGState()
-        let x = track.minX+track.width*(rtl ? 1-position : position), y = track.midY
+        let x = track.minX + track.width * (rtl ? 1 - position : position), y = track.midY
         let circles: [(CGFloat,CGFloat,UIColor)] = [(19,1,UIColor.black.withAlphaComponent(96/255)),(17,0,.white),(13,0,color)]
         for (radius,offset,fill) in circles {
             context.setFillColor(fill.cgColor)
@@ -85,13 +83,13 @@ final class ColorSpectrumControl: UIControl {
         }
     }
     private func select(_ value: CGFloat) {
-        position = min(1,max(0,value)); color = colorAt(position)
+        position = min(1, max(0, value)); color = colorAt(position)
         updateValue(); sendActions(for:.valueChanged)
     }
     private func select(_ touch: UITouch) {
         guard track.width > 0 else { return }
         let p = (touch.location(in:self).x-track.minX)/track.width
-        select(rtl ? 1-p : p)
+        select(rtl ? 1 - p : p)
     }
     override func beginTracking(_ touch: UITouch, with event: UIEvent?) -> Bool {
         guard isEnabled else { return false }; isAdjusting = true; select(touch); return true

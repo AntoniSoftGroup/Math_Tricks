@@ -48,7 +48,7 @@
 "option_theme" = "Εμφάνιση";
 "play_day_streak" = "Παίξτε Ημερήσιο Σερί\n(από ειδοποίηση)";
 "privacy_policy" = "Πολιτική απορρήτου";
-"reset_score" = "Reset score";
+"reset_score" = "Μηδενισμός σκορ";
 "settings" = "Ρυθμίσεις";
 "streak_shield_progress" = "Προστασία: %1$lld/7 ημέρες";
 "streak_shield_ready" = "Ασφάλειες: %1$lld";

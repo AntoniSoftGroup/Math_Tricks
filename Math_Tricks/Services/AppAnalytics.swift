@@ -9,7 +9,7 @@ final class AppAnalytics {
     private var configured = false
 
     func configure() {
-        guard !configured else { return }
+        guard AppStoreRegion.allowsServices, !configured else { return }
         let began = ProcessInfo.processInfo.systemUptime
         defer { NSLog("Startup Firebase initialization: %.3f s",ProcessInfo.processInfo.systemUptime - began) }
         #if DEBUG

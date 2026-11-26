@@ -35,6 +35,9 @@ nonisolated struct TrickCatalog: Codable, Sendable {
         }
         return catalog
     }()
+    // Android's tricks_id_opened is also the source of initiallyUnlocked in the catalog import.
+    var standardGameTrickIDs: [Int] { tricks.filter(\.initiallyUnlocked).map(\.id) }
+
     func trick(_ id: Int) -> CatalogTrick? { tricks.first { $0.id == id } }
     func tricks(in group: Int) -> [CatalogTrick] { tricks.filter { $0.groupID == group }.sorted { $0.order < $1.order } }
 }

@@ -193,7 +193,7 @@
 "theme_font_sans_serif_light" = "sans-serif-light";
 "theme_font_sans_serif_medium" = "sans-serif-medium";
 "theme_font_size_current" = "Бягучы памер шрыфту: %1$lld%%";
-"theme_picker_apply" = "Apply theme";
+"theme_picker_apply" = "Ужыць стыль";
 "theme_picker_back" = "Back";
 "theme_picker_color" = "Accent color";
 "theme_picker_intensity" = "Інтэнсіўнасць колеру";

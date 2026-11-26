@@ -83,6 +83,15 @@ nonisolated struct GameSession: Codable, Sendable {
         if !isTerminal { phase = .paused }
         clockAnchor = nil; sequence += 1
     }
+    mutating func restoreStandardTrickPool() throws {
+        guard !configuration.selectedTricks, [.single, .minute, .speed, .noTime].contains(configuration.mode) else { return }
+        let ids = TrickCatalog.shared.standardGameTrickIDs
+        configuration.trickIDs = ids
+        if !ids.contains(example.trickID) {
+            try nextExample(resetQuestionClock: false)
+        }
+    }
+
     /// Restored snapshots never count suspended/process-dead time as thinking time.
     mutating func restorePaused() {
         clockAnchor = nil

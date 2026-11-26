@@ -18,9 +18,10 @@ nonisolated struct CloudPayload {
         // Android's released per-level cloud document covers levels 1...10.
         p.details = p.details.filter { $0.value[1] <= 10 }
         let map = try p.legacyMap(enforceCapacity:false)
-        let raw = [Data(CloudProgress.encodeRows(p.metrics).utf8),Data(CloudProgress.encodeRows(p.groups).utf8),
+        var raw = [Data(CloudProgress.encodeRows(p.metrics).utf8),Data(CloudProgress.encodeRows(p.groups).utf8),
             try JSONSerialization.data(withJSONObject:p.examples.sorted { $0.key < $1.key }.map { _,e -> [Any] in [e.expression,e.input,e.first,e.best] }),
             Data(CloudProgress.encodeRows(p.details).utf8)]
+        if let custom = p.customTraining { raw.append(try custom.encoded()) }
         let encoded = try raw.enumerated().map { index,data in index == 0 ? String(decoding:data,as:UTF8.self) : try CloudProgress.packed(data,limit:Int.max) }
         let graphText = p.graphs.values.map(\.encoded).joined()
         let graphData = (map["graphs"] as? [String:Any])?["data"] as? String ?? ""
@@ -47,6 +48,13 @@ final class CloudFirestore {
     private func reference(_ uid: String, _ name: String) -> DocumentReference {
         database.collection("users").document(uid).collection("backups").document(name)
     }
+    func watch(uid: String, changed: @escaping @MainActor (Int64) -> Void) -> ListenerRegistration {
+        reference(uid,"current").addSnapshotListener { snapshot,_ in
+            guard let snapshot, !snapshot.metadata.isFromCache, !snapshot.metadata.hasPendingWrites,
+                  let revision = try? CloudProgress.integer(snapshot.data()?["revision"],min:1) else { return }
+            Task { @MainActor in changed(revision) }
+        }
+    }
     func read(uid: String) async throws -> CloudRemote {
         // Read the revision first so a concurrent save cannot pair a newer main document with stale statistics.
         let current = try await reference(uid,"current").getDocument(source:.server)
@@ -54,8 +62,9 @@ final class CloudFirestore {
         async let groups = reference(uid,"trick_statistics").getDocument(source:.server)
         async let examples = reference(uid,"example_statistics").getDocument(source:.server)
         async let details = reference(uid,"trick_level_statistics").getDocument(source:.server)
-        let values = try await (metrics,groups,examples,details)
-        return try Self.decode(current:current,extras:[values.0,values.1,values.2,values.3])
+        async let custom = reference(uid,"custom_training").getDocument(source:.server)
+        let values = try await (metrics,groups,examples,details,custom)
+        return try Self.decode(current:current,extras:[values.0,values.1,values.2,values.3,values.4])
     }
     nonisolated private static func decode(current: DocumentSnapshot, extras: [DocumentSnapshot]) throws -> CloudRemote {
         guard current.exists else {
@@ -69,7 +78,7 @@ final class CloudFirestore {
         var p = try CloudProgress(legacyMap:wire)
         for doc in extras where doc.exists {
             guard let d = doc.data() else { throw CloudError.invalid }
-            let detailed = doc.documentID == "trick_level_statistics", compressed = doc.documentID != "level_statistics"
+            let detailed = ["trick_level_statistics","custom_training"].contains(doc.documentID), compressed = doc.documentID != "level_statistics"
             let fields = ["schemaVersion","revision","updatedAt","data"] + (compressed ? ["encoding"] : []) + (detailed ? ["resetAt"] : [])
             guard Set(d.keys) == Set(fields), try CloudProgress.integer(d["schemaVersion"],min:1,max:1) == 1,
                   d["updatedAt"] is Timestamp, try CloudProgress.integer(d["revision"],min:1) <= revision else { throw CloudError.changed }
@@ -81,6 +90,10 @@ final class CloudFirestore {
                 guard let decoded = d["data"] as? String, decoded.utf8.count <= CloudProgress.limit else { throw CloudError.invalid }; text = decoded
             }
             switch doc.documentID {
+            case "custom_training":
+                let reset = try CloudProgress.integer(d["resetAt"],max:4_102_444_800_000)
+                let custom = try TrainingCloudContent.decode(Data(text.utf8))
+                p.customTraining = reset < (p.stats["statisticsResetAt"] ?? 0) ? custom.withoutStatistics(at:p.stats["statisticsResetAt"] ?? 0) : custom
             case "level_statistics": p.metrics = try CloudProgress.decodeRows(text,columns:6); p.hasMetrics = true
             case "trick_statistics": p.groups = try CloudProgress.decodeRows(text,columns:13,keys:3); p.hasGroups = true
             case "trick_level_statistics":
@@ -108,7 +121,8 @@ final class CloudFirestore {
         guard payload.fraction <= 1 else { throw CloudError.tooLarge }
         let p = payload.progress, main = payload.main, texts = payload.texts
         let current = reference(uid,"current")
-        let extraRefs = ["level_statistics","trick_statistics","example_statistics","trick_level_statistics"].map { reference(uid,$0) }
+        let names = ["level_statistics","trick_statistics","example_statistics","trick_level_statistics"] + (p.customTraining == nil ? [] : ["custom_training"])
+        let extraRefs = names.map { reference(uid,$0) }
         let next = expectedRevision + 1
         let reset = p.stats["statisticsResetAt"] ?? 0
         _ = try await database.runTransaction { @Sendable transaction,errorPointer -> Any? in
@@ -121,7 +135,7 @@ final class CloudFirestore {
                 for (index,ref) in extraRefs.enumerated() {
                     var d: [String:Any] = ["schemaVersion":1,"revision":next,"updatedAt":FieldValue.serverTimestamp(),"data":texts[index]]
                     if index != 0 { d["encoding"] = "gzip-base64" }
-                    if index == 3 { d["resetAt"] = reset }
+                    if index >= 3 { d["resetAt"] = reset }
                     transaction.setData(d,forDocument:ref)
                 }
                 return next

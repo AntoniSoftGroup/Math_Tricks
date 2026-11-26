@@ -1,6 +1,8 @@
 import UIKit
 
 enum AppIcon: String {
+    case trainingTricks = "ic_training_tricks", trainingCustom = "ic_training_custom"
+    case trainingEdit = "ic_training_edit", trainingDelete = "ic_training_delete", trainingPlay = "ic_training_play"
     case resultShare="ic_result_share", resultRetry="ic_result_retry", resultNext="ic_result_next", resultBack="ic_result_back"
     case statisticsExamples="ic_examples_statistics", statisticsTricks="ic_tricks_statistics"
     case recommendExamples="ic_examples_recommendations", recommendTricks="ic_tricks_recommendations"

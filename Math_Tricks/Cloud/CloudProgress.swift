@@ -2,7 +2,7 @@ import Foundation
 import CoreFoundation
 
 nonisolated enum CloudError: String, LocalizedError {
-    case unavailable, invalid, tooLarge, changed, accountChanged, missing, signIn, linkedElsewhere
+    case unavailable, invalid, tooLarge, changed, accountChanged, missing, missingKnownBackup, signIn, linkedElsewhere
     var errorDescription: String? { CloudText.text(rawValue) }
 }
 
@@ -46,6 +46,7 @@ nonisolated struct CloudProgress: Codable, Equatable, Sendable {
     var groups: [String:[Int64]] = [:]
     var details: [String:[Int64]] = [:]
     var examples: [String:Example] = [:]
+    var customTraining: TrainingCloudContent?
     var hasMetrics = true
     var hasGroups = true
     var hasDetails = true
@@ -63,7 +64,7 @@ nonisolated struct CloudProgress: Codable, Equatable, Sendable {
     var isEmpty: Bool {
         coins == 0 && coinUnlocks.isEmpty && levels.isEmpty && byHeartLevels.isEmpty && byHeartUnlocked.isEmpty
             && graphs.isEmpty && stats["totalSolved"] == 0 && stats["today"] == 0 && stats["daysStreak"] == 0
-            && records == Self().records && metrics.isEmpty && groups.isEmpty && details.isEmpty && examples.isEmpty
+            && (customTraining?.isEmpty ?? true) && records == Self().records && metrics.isEmpty && groups.isEmpty && details.isEmpty && examples.isEmpty
     }
 
     static func integer(_ value: Any?, min: Int64 = 0, max: Int64 = Int64.max - 1) throws -> Int64 {
@@ -155,6 +156,7 @@ nonisolated struct CloudProgress: Codable, Equatable, Sendable {
         try validate()
     }
     func validate() throws {
+        try customTraining?.validate()
         guard (0...Int64(Int32.max)).contains(coins), Set(records.keys) == Set(Self.recordKeys.keys), Set(stats.keys) == Set(Self.statKeys.keys),
               records.allSatisfy({ (0...Int64(Int32.max)).contains($0.value) }), (5...Int64(Int32.max)).contains(records["maxLevel"] ?? 0),
               (1...100).contains(stats["target"] ?? 0), (0...6).contains(stats["shieldProgress"] ?? 0), (-1...2).contains(stats["exitBehavior"] ?? -2),

@@ -45,6 +45,7 @@ actor ProgressRepository {
                 try candidate.execute("CREATE TABLE level_progress (scope TEXT NOT NULL, parent_id INTEGER NOT NULL, level INTEGER NOT NULL, payload BLOB NOT NULL, PRIMARY KEY(scope,parent_id,level))")
                 try candidate.execute("CREATE TABLE operations (id TEXT PRIMARY KEY, request BLOB NOT NULL)")
                 var imported = ProgressState(legacy: legacy.preferences)
+                imported.settings.rescaleSavedTimelyIntensity()
                 let returningUser = legacy.preferences.initializationVersion != nil
                     || legacy.preferences.storedKeys.contains(where: { $0.hasPrefix("DEFAULTS_") })
                     || !legacy.tricks.isEmpty || !legacy.trickLevels.isEmpty
@@ -54,7 +55,7 @@ actor ProgressRepository {
                     imported.settings.theme = .aurora
                     imported.settings.themeBaseColorHex = "0D47A1"
                     imported.settings.accentColorHex = "0D47A1"
-                    imported.settings.themeIntensity = 40
+                    imported.settings.themeIntensity = AppTheme.aurora.defaultIntensity
                 }
                 try candidate.execute("INSERT INTO metadata(key,value) VALUES('original_store_uuid',?)", [.text(legacy.storeIdentifier)])
                 try candidate.execute("INSERT INTO app_state(id,payload) VALUES(1,?)", [.blob(try Self.encode(imported))])
@@ -67,8 +68,9 @@ actor ProgressRepository {
             guard let data = try candidate.query("SELECT payload FROM app_state WHERE id=1").first?.first?.data else {
                 throw ProgressError.invalidState
             }
-            let saved = try Self.decode(ProgressState.self, data)
+            var saved = try Self.decode(ProgressState.self, data)
             guard saved.revision >= 0 else { throw ProgressError.invalidState }
+            saved.settings.rescaleSavedTimelyIntensity()
             return saved
         }
         let ignoreLegacy = try candidate.query("SELECT value FROM metadata WHERE key='ignore_legacy_progress'").first?.first?.text == "1"
@@ -107,6 +109,8 @@ actor ProgressRepository {
             flow.ageChoiceMade = true
             if flow.phase == .age { flow.phase = .appearance }
             next.settings.onboarding = flow
+        case .skipAgeStep:
+            if next.settings.onboarding?.phase == .age { next.settings.onboarding?.phase = .appearance }
         case .sound(let enabled): next.settings.soundEnabled = enabled
         case .vibration(let enabled): next.settings.vibrationEnabled = enabled
         case .wrongAnswerSignal(let enabled): next.settings.signalWrongAnswer = enabled
@@ -353,6 +357,11 @@ actor ProgressRepository {
         }
     }
 
+    func applyCustomAnswer(id: String, expectedGeneration: String?, owner: String) throws -> ProgressState {
+        let state = try currentState(), currentOwner = try cloudOwner()
+        guard state.generation == expectedGeneration, currentOwner == owner else { throw ProgressError.staleSession }
+        return try apply(ProgressOperation(id:id,solvedDelta:1))
+    }
     private func progressArchive() throws -> ProgressArchive {
         let statistics = try practiceStatistics()
         return try ProgressArchive(state:currentState(),tricks:catalogProgress(),levels:allLevels(scope:.trick)+allLevels(scope:.multiplication),sessions:statistics.sessions,multiplayer:statistics.multiplayerSessions,historicalGraphs:statistics.legacyGraphs,androidBackup:readAndroidArchive())
@@ -386,6 +395,7 @@ actor ProgressRepository {
         let backup=database.url.deletingLastPathComponent().appendingPathComponent("BeforeImport",isDirectory:true).appendingPathComponent(backupName+".sqlite")
         try database.backup(to:backup)
         var next=archive.state
+        next.settings.rescaleSavedTimelyIntensity()
         next.revision=previous.revision;next.generation=preservingGeneration ? previous.generation ?? UUID().uuidString : UUID().uuidString
         // Age belongs to the current user, not the imported game progress.
         next.settings.onboarding=previous.settings.onboarding ?? OnboardingState(phase:.complete)
@@ -395,7 +405,11 @@ actor ProgressRepository {
             if let cloudOwner { try database.execute("INSERT INTO metadata(key,value) VALUES('cloud_owner_uid',?) ON CONFLICT(key) DO UPDATE SET value=excluded.value",[.text(cloudOwner)]) }
             for table in ["trick_progress","level_progress","game_sessions","multiplayer_sessions","archived_graphs"]{try database.execute("DELETE FROM "+table)}
             try database.execute("DELETE FROM metadata WHERE key='android_archive'")
-            if let android=archive.androidBackup {try database.execute("INSERT INTO metadata(key,value) VALUES('android_archive',?)",[.blob(try Self.encode(android))])}
+            if let source=archive.androidBackup {
+                // The extension has its own durable store. Retain only legacy tables here to avoid exporting it twice.
+                let android = AndroidProgressArchive(format:source.format,version:5,createdAt:source.createdAt,tables:source.tables)
+                try database.execute("INSERT INTO metadata(key,value) VALUES('android_archive',?)",[.blob(try Self.encode(android))])
+            }
             for trick in archive.tricks{try database.execute("INSERT INTO trick_progress(id,selected,unlocked) VALUES(?,?,?)",[.integer(Int64(trick.id)),.integer(trick.selected ? 1 : 0),.integer(trick.unlocked ? 1 : 0)])}
             for level in archive.levels{try database.execute("INSERT INTO level_progress(scope,parent_id,level,payload) VALUES(?,?,?,?)",Self.bind(level.key)+[.blob(try Self.encode(level))])}
             for var session in archive.sessions{session.rebaseProgressGeneration(generation);try Self.writeSession(session,database:database)}
@@ -423,6 +437,7 @@ actor ProgressRepository {
         var next = ProgressState(legacy:try LegacyPreferences(domain:[:]))
         next.revision = previous.revision
         next.generation = UUID().uuidString
+        next.statisticsResetAt = max(Int64(Date().timeIntervalSince1970*1000),(previous.statisticsResetAt ?? 0) + 1)
         next.coins = 0
         next.settings = previous.settings
         next.settings.onboarding?.phase = .complete
@@ -450,7 +465,7 @@ actor ProgressRepository {
         next.statisticsBaseline = baseline
         next.statisticsResetAt = Int64(Date().timeIntervalSince1970 * 1000)
         let archive = try readAndroidArchive().map { source in
-            AndroidProgressArchive(format: source.format, version: source.version, createdAt: source.createdAt,
+            AndroidProgressArchive(format: source.format, version: 5, createdAt: source.createdAt,
                 tables: source.tables.map { table in
                     var table = table
                     if ["game_example_records", "game_trick_records", "game_trick_groups"].contains(table.name) { table.rows = [] }
@@ -512,7 +527,10 @@ actor ProgressRepository {
     }
     func resumableMultiplayerSession() throws -> MultiplayerSession? {
         guard let bytes = try currentDatabase().query("SELECT payload FROM multiplayer_sessions WHERE terminal=0 ORDER BY started_at DESC LIMIT 1").first?.first?.data else { return nil }
-        var session = try Self.decode(MultiplayerSession.self,bytes); session.restorePaused(); return session
+        var session = try Self.decode(MultiplayerSession.self, bytes)
+        try session.restoreStandardTrickPool()
+        session.restorePaused()
+        return session
     }
     private func readAndroidArchive() throws -> AndroidProgressArchive? {
         let database=try currentDatabase()
@@ -547,6 +565,7 @@ actor ProgressRepository {
         guard let payload = try database.query("SELECT payload FROM game_sessions WHERE terminal=0 ORDER BY started_at DESC LIMIT 1").first?.first?.data else { return nil }
         var session = try Self.decode(GameSession.self, payload)
         try session.configuration.validate()
+        try session.restoreStandardTrickPool()
         session.restorePaused()
         return session
     }

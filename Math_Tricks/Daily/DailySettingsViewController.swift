@@ -13,6 +13,11 @@ final class DailySettingsViewController:ThemedViewController {
     private var split: AppDuoSplitView?
     private var reminderColumn: UIStackView?
     private var practiceColumn: UIStackView?
+    private var practiceCard: AppCardView!
+    private var sourceCard: AppCardView!
+    private var tricksChoice: DailyPracticeChoice!
+    private var customChoice: DailyPracticeChoice!
+    private var selectSource: AppButton!
     private var usesSplit = false
     override func buildContent(){
         view.accessibilityIdentifier="screen.dailySettings"
@@ -20,10 +25,24 @@ final class DailySettingsViewController:ThemedViewController {
         originalColumn = column
         let row=UIStackView(arrangedSubviews:[label(MainText.text("enable_notifications")),enabled]);row.alignment = .center;column.addArrangedSubview(row)
         enabled.addTarget(self,action:#selector(enableChanged),for:.valueChanged)
-        time.datePickerMode = .time;time.preferredDatePickerStyle = .wheels;time.addTarget(self,action:#selector(timeChanged),for:.valueChanged);column.addArrangedSubview(time)
-        goal=button(""){[weak self] in self?.chooseGoal()};column.addArrangedSubview(goal)
-        difficulty=button(""){[weak self] in self?.chooseDifficulty()};column.addArrangedSubview(difficulty)
-        column.addArrangedSubview(button(CatalogText.ui("select_tricks"),icon:.training){[weak self] in self?.router?.show(.selectDailyTricks)})
+        time.locale = AppNumberNotation.locale;time.datePickerMode = .time;time.preferredDatePickerStyle = .wheels;time.addTarget(self,action:#selector(timeChanged),for:.valueChanged);column.addArrangedSubview(time)
+        practiceCard = AppCardView(); column.addArrangedSubview(practiceCard)
+        difficulty=button("",kind:.compact){[weak self] in self?.chooseDifficulty()}
+        goal=button("",kind:.compact){[weak self] in self?.chooseGoal()}
+        for value in [difficulty!, goal!] { value.label.role = .dialog }
+        for (title, value) in [(CatalogText.ui("difficulty"), difficulty!), (CatalogText.ui("daily_goal"), goal!)] {
+            let row = UIStackView(arrangedSubviews: [label(title), value]); row.spacing = 12; row.alignment = .center
+            value.widthAnchor.constraint(equalToConstant: 76).isActive = true
+            practiceCard.content.addArrangedSubview(row)
+        }
+        sourceCard = AppCardView(); column.addArrangedSubview(sourceCard)
+        tricksChoice = DailyPracticeChoice(title: TrainingText.text("ct_tricks")) { [weak self] in
+            DailyCustomPractice.selected = false; self?.updateSource()
+        }
+        customChoice = DailyPracticeChoice(title: TrainingText.text("ct_custom")) { [weak self] in self?.chooseCustom() }
+        sourceCard.content.addArrangedSubview(tricksChoice); sourceCard.content.addArrangedSubview(customChoice)
+        selectSource = button(CatalogText.ui("select_tricks")) { [weak self] in self?.selectExamples() }
+        sourceCard.content.addArrangedSubview(selectSource)
         column.addArrangedSubview(button(MainText.text("play_day_streak"),icon:.daily){[weak self] in self?.router?.show(.daily)})
         status=label("",role:.caption);status.textAlignment = .center;column.addArrangedSubview(status)
         let systemSettings = button(CatalogText.ui("notification_system_settings"),icon:.settings,kind:.compact){if let url=URL(string:UIApplication.openSettingsURLString){UIApplication.shared.open(url)}}
@@ -74,11 +93,45 @@ final class DailySettingsViewController:ThemedViewController {
         let selected=Calendar.current.dateComponents([.hour,.minute],from:time.date)
         if !busy && (selected.hour != reminder.hour || selected.minute != reminder.minute) {time.setDate(date,animated:false)}
         time.isEnabled=progress != nil;time.isUserInteractionEnabled = !busy
-        goal.label.text=CatalogText.ui("daily_goal")+": \(progress?.daily.target ?? 5)"
-        difficulty.label.text=CatalogText.ui("difficulty")+": \(reminder.difficulty)"
+        goal.label.text=String(progress?.daily.target ?? 5)
+        difficulty.label.text=String(reminder.difficulty)
         goal.isEnabled=progress != nil;difficulty.isEnabled=progress != nil
         goal.isUserInteractionEnabled = !busy;difficulty.isUserInteractionEnabled = !busy
+        updateSource()
         if let daily=progress?.daily {status.text=MainText.format("day_streak_today","\(daily.solved)/\(daily.target)")+" · "+MainText.format("day_streak_text",String(daily.streak))}
+    }
+    override func viewWillAppear(_ animated: Bool) { super.viewWillAppear(animated); updateSource() }
+    override func applyAppearance() { super.applyAppearance(); updateSource() }
+    private func updateSource() {
+        guard sourceCard != nil else { return }
+        practiceCard.apply(settings: settings); sourceCard.apply(settings: settings)
+        time.overrideUserInterfaceStyle = palette.theme.isDark ? .dark : .light
+        time.tintColor = palette.accent
+        let premium = AppPurchases.shared.hasPremium
+        let custom = premium && DailyCustomPractice.selected
+        tricksChoice.apply(settings: settings, selected: !custom)
+        customChoice.apply(settings: settings, selected: custom, locked: !premium)
+        selectSource.label.text = custom ? TrainingText.text("ct_custom") : CatalogText.ui("select_tricks")
+        for value in [goal!, difficulty!] { value.label.apply(settings: settings) }
+    }
+    private func chooseCustom() {
+        guard AppPurchases.shared.hasPremium else {
+            AppPurchases.shared.present(from: self, data: data, granted: { [weak self] in
+                DailyCustomPractice.selected = true; self?.updateSource()
+            }); return
+        }
+        DailyCustomPractice.selected = true; updateSource()
+    }
+    private func selectExamples() {
+        guard DailyCustomPractice.selected && AppPurchases.shared.hasPremium else { router?.show(.selectDailyTricks); return }
+        guard let router else { return }
+        do {
+            try TrainingStore.shared.checkLoaded()
+            if TrainingStore.shared.content.examples.isEmpty {
+                DailyCustomPractice.showEmpty(from: self, router: router, data: data); return
+            }
+        } catch { showError(error, reading: true); return }
+        router.pushTrainingScreen(DailyCustomExamplesViewController(title: TrainingText.text("ct_custom"), router: router, data: data))
     }
     @objc private func enableChanged(){
         guard !busy else{return};let requested=enabled.isOn;busy=true;update(data.snapshot)

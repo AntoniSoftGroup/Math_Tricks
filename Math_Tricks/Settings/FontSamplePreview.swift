@@ -253,7 +253,7 @@ final class FontSamplePreview: UIView, UITableViewDataSource {
                 actions.heightAnchor.constraint(equalTo:hint.heightAnchor)
             ])
         } else { rule.heightAnchor.constraint(equalToConstant:50).isActive=true;content.addArrangedSubview(utility) }
-        let keyboard=ResultUI.stack(.vertical);keyboard.distribution = .fillEqually
+        let keyboard=ResultUI.stack(.vertical);AppBidi.math(keyboard);keyboard.distribution = .fillEqually
         for numbers in (settings.numpad123 ? [[1,2,3],[4,5,6],[7,8,9]] : [[7,8,9],[4,5,6],[1,2,3]]) + [[0,-1]] {
             keyboard.addArrangedSubview(row(numbers.map { number in
                 let key=button(number >= 0 ? String(number) : "",icon:number >= 0 ? nil : .backspace,kind:number >= 0 ? .keypad : .keypadIcon)
@@ -356,7 +356,7 @@ final class FontSamplePreview: UIView, UITableViewDataSource {
             key.label.role = .detail;key.setContentInsets(UIEdgeInsets(top:10,left:12,bottom:10,right:12),minimumHeight:48);key.setContentSpacing(12);key.isEnabled=false
         }
         right.addArrangedSubview(actions)
-        let keyboard=ResultUI.stack(.vertical);keyboard.distribution = .fillEqually
+        let keyboard=ResultUI.stack(.vertical);AppBidi.math(keyboard);keyboard.distribution = .fillEqually
         let small=UserDefaults.standard.bool(forKey:"solution.numpadSmall")
         let values=small ? [["1","2","3","4","5","6"],["toggle","7","8","9","0","⌫"]] : [["1","2","3"],["4","5","6"],["7","8","9"],["toggle","0","⌫"]]
         for values in values {
@@ -403,7 +403,10 @@ final class FontSamplePreview: UIView, UITableViewDataSource {
             total.setContentCompressionResistancePriority(.required,for:.horizontal)
             let compactWidth=counts.widthAnchor.constraint(equalToConstant:48)
             compactWidth.priority = .defaultHigh;compactWidth.isActive=true
-            let accessory=row([headerKey(.leaderboard,width:40),counts]);accessory.alignment = .center;accessory.spacing=4
+            let accessory=row([counts]);accessory.alignment = .center;accessory.spacing=4
+            if AppStoreRegion.allowsServices {
+                accessory.insertArrangedSubview(headerKey(.leaderboard,width:40), at: 0)
+            }
             accessory.isLayoutMarginsRelativeArrangement=true;accessory.directionalLayoutMargins=NSDirectionalEdgeInsets(top:2,leading:4,bottom:2,trailing:8)
             accessory.setContentHuggingPriority(.required,for:.horizontal);accessory.setContentCompressionResistancePriority(.required,for:.horizontal)
             header.setAccessoryView(accessory,trailingInset:0)
@@ -451,9 +454,9 @@ final class FontSamplePreview: UIView, UITableViewDataSource {
     private func configureCatalogCell(_ cell: UITableViewCell, row: CatalogPreviewRow, settings: AppSettings) {
         switch row {
         case .group(let group,let expanded):
-            (cell as? TrainingCatalogGroupCell)?.configure(group:group,expanded:expanded,settings:settings)
+            (cell as? TrainingCatalogGroupCell)?.configure(group:group,expanded:expanded,settings:settings,useHTML:false)
         case .trick(let trick,let position):
-            (cell as? TrainingCatalogCell)?.configure(trick:trick,position:position,value:TrickProgress(id:trick.id,selected:true,unlocked:true),completed:position == 1 ? TrickCatalog.shared.levelCount : 0,settings:settings,busy:false)
+            (cell as? TrainingCatalogCell)?.configure(trick:trick,position:position,value:TrickProgress(id:trick.id,selected:true,unlocked:true),completed:position == 1 ? TrickCatalog.shared.levelCount : 0,settings:settings,busy:false,useHTML:false)
         }
     }
 }

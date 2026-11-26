@@ -1,6 +1,25 @@
 import Foundation
 
-nonisolated enum StatisticsFilter: Equatable, Sendable { case all, session(String), trick(Int), example(String) }
+nonisolated enum StatisticsFilter: Equatable, Sendable { case all, session(String), trick(Int), example(String), customFormula(String) }
+nonisolated enum StatisticsSource: CaseIterable, Equatable, Sendable {
+    case all, builtIn, custom
+
+    var titleKey: String {
+        switch self {
+        case .all: return "ct_stats_all"
+        case .builtIn: return "ct_stats_builtin"
+        case .custom: return "ct_custom"
+        }
+    }
+
+    func includes(_ record: ImportedPracticeRecord) -> Bool {
+        switch self {
+        case .all: return true
+        case .builtIn: return record.formulaKey == nil
+        case .custom: return record.formulaKey != nil
+        }
+    }
+}
 nonisolated struct PracticeEntry: Sendable, Identifiable {
     let id: String
     let sessionID: String
@@ -34,8 +53,8 @@ nonisolated struct PracticeAggregate: Sendable, Identifiable {
     var totalTime: TimeInterval { entries.reduce(0) { $0 + $1.attempt.elapsed }+imported.reduce(0){$0+$1.total} }
 }
 nonisolated struct PracticeStatistics: Sendable {
-    let imported:[ImportedPracticeRecord]
-    let importedDetails: [ImportedPracticeRecord]
+    var imported:[ImportedPracticeRecord]
+    var importedDetails: [ImportedPracticeRecord]
     let sessions: [GameSession]
     let multiplayerSessions: [MultiplayerSession]
     let entries: [PracticeEntry]
@@ -66,10 +85,13 @@ nonisolated struct PracticeStatistics: Sendable {
         }
         entries = all.filter { $0.attempt.ordinal > (baseline[$0.multiplayer ? $0.id.components(separatedBy: "/").dropLast().joined(separator: "/") : $0.sessionID] ?? 0) }.sorted { $0.startedAt == $1.startedAt ? $0.id < $1.id : $0.startedAt > $1.startedAt }
     }
-    func filtered(_ filter: StatisticsFilter, input: GameInputMode? = nil, levels: ClosedRange<Int>? = nil) -> [PracticeEntry] {
-        entries.filter { entry in
+    func filtered(_ filter: StatisticsFilter, input: GameInputMode? = nil, levels: ClosedRange<Int>? = nil,
+                  source: StatisticsSource = .all) -> [PracticeEntry] {
+        // Custom training is saved as formula and example measurements, outside game sessions.
+        guard source != .custom else { return [] }
+        return entries.filter { entry in
             let permitted: Bool
-            switch filter { case .all: permitted = true; case .session(let id): permitted = entry.sessionID == id; case .trick(let id): permitted = entry.attempt.example.trickID == id; case .example(let key): permitted = entry.attempt.example.signature == key || Self.expressionKey(entry.attempt.example) == key }
+            switch filter { case .customFormula: permitted = false; case .all: permitted = true; case .session(let id): permitted = entry.sessionID == id; case .trick(let id): permitted = entry.attempt.example.trickID == id; case .example(let key): permitted = entry.attempt.example.signature == key || Self.expressionKey(entry.attempt.example) == key }
             return permitted && (input == nil || entry.attempt.inputMode == input) && (levels?.contains(entry.attempt.level) ?? true)
         }
     }

@@ -4,6 +4,8 @@ import MessageUI
 
 /// Opens user-selected destinations only. Never sends a message automatically.
 final class AppExternalLinks: NSObject, MFMailComposeViewControllerDelegate {
+    private static let supportEmail = "math.tricks.support@gmail.com"
+    private static let supportSubject = "[iOS] Math Tricks Support"
     private weak var presenter: UIViewController?
     private let data: AppDataStore
     init(presenter: UIViewController, data: AppDataStore) { self.presenter = presenter; self.data = data }
@@ -22,7 +24,7 @@ final class AppExternalLinks: NSObject, MFMailComposeViewControllerDelegate {
             actions.append(.init(title:"Apple Mail",handler:{ [weak self] in self?.composeMail() }))
         }
         guard !actions.isEmpty else {
-            if let url = supportURL("mailto:Rusion@bk.ru") { openMail(url) }
+            if let url = supportURL("mailto:\(Self.supportEmail)") { openMail(url) }
             return
         }
         actions.append(.init(title:CatalogText.ui("cancel"),handler:{}))
@@ -30,8 +32,8 @@ final class AppExternalLinks: NSObject, MFMailComposeViewControllerDelegate {
     }
     private func supportURL(_ address: String) -> URL? {
         guard var components = URLComponents(string:address) else { return nil }
-        components.queryItems = [URLQueryItem(name:"subject",value:"Math Tricks Support")]
-        if components.scheme != "mailto" { components.queryItems?.append(URLQueryItem(name:"to",value:"Rusion@bk.ru")) }
+        components.queryItems = [URLQueryItem(name:"subject",value:Self.supportSubject)]
+        if components.scheme != "mailto" { components.queryItems?.append(URLQueryItem(name:"to",value:Self.supportEmail)) }
         return components.url
     }
     private func openMail(_ url: URL) {
@@ -43,8 +45,8 @@ final class AppExternalLinks: NSObject, MFMailComposeViewControllerDelegate {
         guard let presenter else { return }
         let composer = MFMailComposeViewController()
         composer.mailComposeDelegate = self
-        composer.setToRecipients(["Rusion@bk.ru"])
-        composer.setSubject("Math Tricks Support")
+        composer.setToRecipients([Self.supportEmail])
+        composer.setSubject(Self.supportSubject)
         presenter.present(composer,animated:false)
     }
     private func openWeb(_ string: String) {

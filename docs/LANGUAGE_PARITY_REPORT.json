@@ -1,0 +1,83 @@
+{
+  "az": {
+    "native": 83,
+    "android": 950,
+    "androidFallback": 170,
+    "shared": 10
+  },
+  "cs": {
+    "native": 83,
+    "android": 950,
+    "androidFallback": 170,
+    "shared": 10
+  },
+  "fil": {
+    "native": 83,
+    "android": 950,
+    "androidFallback": 170,
+    "shared": 10
+  },
+  "gu": {
+    "native": 83,
+    "android": 950,
+    "androidFallback": 170,
+    "shared": 10
+  },
+  "hi": {
+    "native": 83,
+    "android": 950,
+    "androidFallback": 170,
+    "shared": 10
+  },
+  "mr": {
+    "native": 83,
+    "android": 950,
+    "androidFallback": 170,
+    "shared": 10
+  },
+  "ms": {
+    "native": 83,
+    "android": 950,
+    "androidFallback": 170,
+    "shared": 10
+  },
+  "nl": {
+    "native": 83,
+    "android": 950,
+    "androidFallback": 170,
+    "shared": 10
+  },
+  "sv": {
+    "native": 83,
+    "android": 950,
+    "androidFallback": 170,
+    "shared": 10
+  },
+  "ta": {
+    "native": 83,
+    "android": 950,
+    "androidFallback": 170,
+    "shared": 10
+  },
+  "te": {
+    "native": 83,
+    "android": 950,
+    "androidFallback": 170,
+    "shared": 10
+  },
+  "ur": {
+    "native": 83,
+    "android": 950,
+    "androidFallback": 170,
+    "shared": 10
+  },
+  "ar": {
+    "android": 914
+  },
+  "fa": {
+    "android": 914
+  },
+  "he": {
+    "android": 913
+  }
+}

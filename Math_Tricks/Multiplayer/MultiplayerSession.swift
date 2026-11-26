@@ -5,7 +5,7 @@ nonisolated enum PlayerAction: Sendable { case digit(Int), delete, clear, choice
 nonisolated struct MultiplayerConfiguration: Codable, Sendable, Equatable {
     let kind: MultiplayerKind
     let length: Int
-    let trickIDs: [Int]
+    var trickIDs: [Int]
     var selectedTricks = false
     var inputMode = GameInputMode.digits
     var progressGeneration: String?
@@ -52,6 +52,14 @@ nonisolated struct MultiplayerSession: Codable, Sendable {
         tick(now: now); running = false; anchor = nil
         players.indices.forEach { players[$0].pause(now: now) }; sequence += 1
     }
+    mutating func restoreStandardTrickPool() throws {
+        guard !configuration.selectedTricks else { return }
+        configuration.trickIDs = TrickCatalog.shared.standardGameTrickIDs
+        for player in players.indices {
+            try players[player].restoreStandardTrickPool()
+        }
+    }
+
     mutating func restorePaused() {
         running = false; anchor = nil; players.indices.forEach { players[$0].restorePaused() }; sequence += 1
     }

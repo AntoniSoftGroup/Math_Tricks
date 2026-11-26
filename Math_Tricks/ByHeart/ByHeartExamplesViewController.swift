@@ -47,11 +47,13 @@ final class ByHeartExamplesViewController: ThemedViewController {
         column.translatesAutoresizingMaskIntoConstraints=false;panel.addSubview(column)
         let range=GameSession.multiplicationInterval(stage:level)
         let interval=label("\(number) × [\(range.lowerBound)..\(range.upperBound)]:",role:.byHeartExample)
+        AppBidi.math(interval)
         interval.textAlignment = .center;column.addArrangedSubview(interval)
         let more=UIImageView(image:AppIcon.intervalMore.image);more.contentMode = .scaleAspectFit
         more.tintColor=palette.accent;column.addArrangedSubview(more)
         let scroll=AppScrollView();scroll.translatesAutoresizingMaskIntoConstraints=false;column.addArrangedSubview(scroll)
         let examples=label(range.map{"\(number) × \($0) = \(number*$0)"}.joined(separator:"\n"),role:hintExample == nil ? .byHeartExample : .catalogTrick)
+        AppBidi.math(examples)
         examples.textAlignment = .center;examples.translatesAutoresizingMaskIntoConstraints=false;scroll.addSubview(examples)
         NSLayoutConstraint.activate([
             column.centerYAnchor.constraint(equalTo:panel.centerYAnchor),column.leadingAnchor.constraint(equalTo:panel.leadingAnchor,constant:10),column.trailingAnchor.constraint(equalTo:panel.trailingAnchor,constant:-10),

@@ -2,6 +2,7 @@ import Foundation
 
 nonisolated struct ProgressArchive:Codable,Sendable {
     let androidBackup:AndroidProgressArchive?
+    var customTraining: TrainingCloudContent?
     let format:String
     let version:Int
     let exportedAt:Date
@@ -12,14 +13,16 @@ nonisolated struct ProgressArchive:Codable,Sendable {
     let sessions:[GameSession]
     let multiplayer:[MultiplayerSession]
     let historicalGraphs:[HistoricalGraphPoint]
-    init(state:ProgressState,tricks:[TrickProgress],levels:[LevelProgress],sessions:[GameSession],multiplayer:[MultiplayerSession],historicalGraphs:[HistoricalGraphPoint],androidBackup:AndroidProgressArchive?=nil,exportedAt:Date=Date()){
+    init(state:ProgressState,tricks:[TrickProgress],levels:[LevelProgress],sessions:[GameSession],multiplayer:[MultiplayerSession],historicalGraphs:[HistoricalGraphPoint],androidBackup:AndroidProgressArchive?=nil,exportedAt:Date=Date(),customTraining:TrainingCloudContent?=nil){
+        self.customTraining=customTraining
         format="math-tricks-ios-progress";version=1;self.exportedAt=exportedAt;self.androidBackup=androidBackup;bundleIdentifier="com.antoni.mathtricks.free"
         self.state=state;self.tricks=tricks;self.levels=levels;self.sessions=sessions;self.multiplayer=multiplayer;self.historicalGraphs=historicalGraphs
     }
     static let maximumBytes=50*1024*1024
     static func decode(_ bytes:Data) throws -> ProgressArchive {
         guard bytes.count>0,bytes.count<=maximumBytes else{throw ProgressError.invalidArchive}
-        let value=try JSONDecoder().decode(Self.self,from:bytes)
+        var value=try JSONDecoder().decode(Self.self,from:bytes)
+        if value.customTraining == nil, let text = value.androidBackup?.customTraining { value.customTraining = try TrainingCloudContent.decode(Data(text.utf8)) }
         try value.validate();return value
     }
     func encoded() throws ->Data {
@@ -30,6 +33,7 @@ nonisolated struct ProgressArchive:Codable,Sendable {
     }
     func validate() throws {
         try androidBackup?.validate()
+        try customTraining?.validate()
         guard state.statisticsResetAt.map({ (0...4_102_444_800_000).contains($0) }) ?? true else { throw ProgressError.invalidArchive }
         guard format=="math-tricks-ios-progress",version==1,bundleIdentifier=="com.antoni.mathtricks.free",
               state.revision>=0,state.coins>=0,state.totalSolved>=0,state.currentLevel>0,state.maximumLevel>=state.currentLevel,

@@ -1,6 +1,6 @@
 "all" = "Tümü";
 "another_example" = "Başka örnek";
-"apply_theme" = "Apply theme";
+"apply_theme" = "Temayı uygula";
 "archive_description" = "Bu uygulamanın ilerlemesini, ayarlarını ve çalışma geçmişini Dosyalar ile kaydedin veya geri yükleyin.";
 "archive_export" = "Yedeği dosyaya kaydet";
 "archive_final_confirm" = "Önce yerel bir yedek oluşturulacak. Devam edilsin mi?";
@@ -158,8 +158,8 @@
 "rule_steps_coming_soon_short" = "Yakında: adım adım çözüm";
 "solution_insert_answer" = "Yanıtı ekle: %1$s";
 "solve_step_separately_fmt" = "Ayrı\nçöz:\n%s";
-"steps_height_decrease" = "Decrease hint panel height";
-"steps_height_increase" = "Increase hint panel height";
+"steps_height_decrease" = "İpucu panelinin yüksekliğini azalt";
+"steps_height_increase" = "İpucu panelinin yüksekliğini artır";
 
 "solution_solve_all_btn" = "Hepsini çöz: %d";
 "solution_next_step_btn" = "Sonraki adım: %d";
@@ -170,6 +170,7 @@
 "cloud.accountChanged" = "Apple / Google hesabı değişti. Her hesabın ayrı ilerlemesi vardır.";
 "cloud.accountHelp" = "Bu ilerlemeyi Android’de açmak için Google’ı bağlayın. Yerel ilerleme çevrimdışı kullanılabilir.";
 "cloud.appleLinked" = "Apple zaten bağlı";
+"cloud.automaticSaveHelp" = "Senkronizasyon etkinken hesabınız açık ve internet bağlantınız varsa ilerlemeniz otomatik olarak buluta kaydedilir.";
 "cloud.capacityTitle" = "Yedeği dosyaya kaydet";
 "cloud.capacityWarning" = "Bulut yedeği neredeyse dolu. Dosyaya bir yedek kaydet. Veriler sığdığı sürece eşitleme devam eder.";
 "cloud.changed" = "Eşitleme sırasında ilerleme değişti. Tekrar deneyin.";
@@ -179,6 +180,7 @@
 "cloud.coins" = "Paralar";
 "cloud.comparisonHelp" = "Seçim, para bakiyesini parayla açılan içeriklerle birlikte korur. Rekorlar, seviyeler ve grafikler birleştirilir. Toplam çözülen için büyük değer kullanılır. Günlük ilerleme tarihi dikkate alır; süresi dolan seri geri yüklemeden sonra sıfırlanabilir.";
 "cloud.conflict" = "Para bakiyeleri çakışıyor. Korunacak ilerlemeyi seçin.";
+"cloud.conflictPaused" = "Eşitleme duraklatıldı";
 "cloud.connecting" = "Apple / Google’e bağlanılıyor…";
 "cloud.deleteAccount" = "Bulut hesabını sil";
 "cloud.deleteConfirm" = "Bu bulut hesabı ve buluttaki ilerlemesi silinsin mi? Girişinizi doğrulamanız gerekir. Bu cihazdaki ilerleme korunacak.";
@@ -201,6 +203,7 @@
 "cloud.guest" = "Bulut hesabı: giriş yapılmadı";
 "cloud.invalid" = "Yedek doğrulanamadı. Yerel ilerleme korundu.";
 "cloud.later" = "Daha sonra";
+"cloud.dontShowAgain" = "Bir daha gösterme";
 "cloud.linkApple" = "Apple hesabını bağla";
 "cloud.linkConfirm" = "Apple ve Google tek bir hesaba bağlansın mı? E-posta adresleri dahil giriş bilgileri aynı ilerlemeyle ilişkilendirilecek.";
 "cloud.linkGoogle" = "Google hesabını bağla";
@@ -209,10 +212,24 @@
 "cloud.linkedElsewhere" = "Bu giriş yöntemi başka bir hesaba ait. O hesabın ilerlemesi değiştirilmedi.";
 "cloud.local" = "Telefonda";
 "cloud.localOnlyDetails" = "Bulut, 1–10 seviyelerinin ayrıntılarını ve 100. seviyeye kadar özetleri saklar. Diğer istatistikler bu cihazda kalır. Boyut sınırı aşılırsa bulut kopyası güncellenmez. Tam yedeği dosyaya kaydedin.";
+"cloud.manualRestoreHelp" = "“%1$@”, bu cihazdaki ilerlemenin yerine bulut yedeğini getirir. Örneğin uygulamayı yeniden yükledikten sonra kayıtlı ilerlemenizi geri almak için kullanın.";
+"cloud.manualSaveHelp" = "“%1$@”, en son ilerlemenizi hemen buluta göndermek istediğinizde elle kaydetme işlemini başlatır.";
 "cloud.maxLevel" = "Açılan en yüksek seviye";
 "cloud.missing" = "Bu hesabın henüz bulut yedeği yok";
+"cloud.missingKnownBackup" = "Önceki bulut yedeği bulunamadı. Otomatik yükleme duraklatıldı.";
 "cloud.paused" = "Otomatik eşitleme buluta kaydedene veya buluttan geri yükleyene kadar duraklatıldı.";
+"cloud.progressHelp" = "İlerlemeyle ilgili sorun";
+"cloud.progressHelpConnection" = "İnternet bağlantınızı kontrol edip tekrar deneyin.";
+"cloud.progressHelpBackup" = "Doğru bulut hesabında oturum açtığınızdan emin olun. Geri yüklemeden önce mevcut ilerlemenizin bir kopyasını dosyaya kaydedin.";
 "cloud.pending" = "Yerel değişiklikler eşitlenmeyi bekliyor";
+"cloud.progressHelpCreate" = "Bu doğru hesapsa bulut yedeği oluşturmak için “%1$@” seçeneğini kullanın. Daha önce yedeğiniz varsa o zaman kullandığınız hesaba giriş yapın.";
+"cloud.progressHelpCustom" = "Bu cihazdaki özel formüller veya alıştırma oyunları buluttakilerden farklı. İki listeyi karşılaştırın ve hangi seti saklayacağınızı seçin.";
+"cloud.progressHelpExport" = "Tüm ilerlemenizin bir kopyasını saklamak için bir dosyaya yedekleyin.";
+"cloud.progressHelpFilePaused" = "Bir yedek dosyası bu cihazdaki ilerlemenin yerini aldı.";
+"cloud.progressHelpRecover" = "Hangi bulut hesabını kullandığınızı kontrol edin. Yedek hâlâ kullanılamıyorsa cihazdaki ilerlemeyi dosyaya kaydedin veya güvendiğiniz bir yedek dosyasından geri yükleyin.";
+"cloud.progressHelpResetPaused" = "İlerleme yalnızca bu cihazda sıfırlandı.";
+"cloud.progressHelpResume" = "Otomatik senkronizasyonu sürdürmek için Bulut İlerlemesi bölümünde “%1$@” veya “%2$@” seçeneğini kullanın. Geri yüklemeden önce bu cihazdaki ilerlemeyi bir dosyaya kaydedin.";
+"cloud.progressHelpWallet" = "Bu cihazdaki ve buluttaki jeton bakiyesi veya jetonla açılan yöntemler farklı. İki sürümü karşılaştırın ve hangi bakiyeyi ve açılan yöntemleri saklayacağınızı seçin.";
 "cloud.providerLinked" = "%@ zaten bağlı";
 "cloud.remote" = "Bulutta";
 "cloud.reset" = "Tüm ilerlemeyi sıfırla";
@@ -253,3 +270,10 @@
 "pro.verification_error" = "Satın alma işleminiz doğrulanamadı. Satın alımları geri yüklemeyi deneyin.";
 "pro.error" = "İstek tamamlanamadı. İnternet bağlantınızı kontrol edip tekrar deneyin.";
 "pro.not_found" = "Bu Apple Hesabı için tam sürüm satın alımı bulunamadı.";
+
+"quick_hint" = "Kısa ipucu";
+"solution_step_by_step" = "Adım adım çözüm şeması";
+"accessibility_zoom_in" = "Yakınlaştır";
+"accessibility_zoom_out" = "Uzaklaştır";
+"accessibility_toggle_keyboard" = "Klavyeyi göster veya gizle";
+"cloud.resolve" = "İlerleme seç";

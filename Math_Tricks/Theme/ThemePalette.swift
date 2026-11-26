@@ -6,6 +6,7 @@ enum ThemeMotion {
         #if targetEnvironment(simulator)
         return true
         #else
+        if AppConstants.bypassThemeMotionHardwareLimit { return true }
         // Apple GPU family 6 starts with A13; A12 and earlier keep static themes.
         return MTLCreateSystemDefaultDevice()?.supportsFamily(.apple6) == true
         #endif
@@ -13,24 +14,52 @@ enum ThemeMotion {
 }
 
 extension AppTheme {
-    static var pickerOrder: [AppTheme] { [.aurora, .neon, .lightAurora, .darkAurora, .light, .dark] }
+    private static let timelyIntensityMidpoint = CGFloat(AppTheme.rescaledTimelyPosition(60))
+    private static let timelyMidpointIntensity: CGFloat = 0.7
+
+    static var pickerOrder: [AppTheme] { [.aurora, .darkAurora, .light, .dark, .lightAurora] }
     var name: String {
         CatalogText.ui("theme_\(rawValue)")
     }
     var isDark: Bool { self == .dark || self == .darkAurora || self == .aurora || self == .neon }
     var isClassic: Bool { self == .light || self == .dark }
     var isAnimated: Bool { self == .aurora || self == .neon }
-    var intensityRange: ClosedRange<CGFloat> {
+    nonisolated var intensityRange: ClosedRange<CGFloat> {
         self == .aurora ? 0.5...1 : (self == .light || self == .lightAurora ? 0.4...1 : 0...0.6)
     }
-    var defaultIntensity: Int {
-        if self == .aurora { return 40 }
+    nonisolated var defaultIntensity: Int {
+        if self == .aurora { return 0 }
         let range = intensityRange
         return Int(((0.5 - range.lowerBound) / (range.upperBound - range.lowerBound) * 100).rounded())
     }
+    func clampedIntensity(_ percent: Int) -> Int {
+        min(100, max(0, percent))
+    }
     func mappedIntensity(_ percent: Int) -> CGFloat {
+        mappedIntensity(at: CGFloat(percent) / 100)
+    }
+    func mappedIntensity(at position: CGFloat) -> CGFloat {
+        let position = min(1, max(0, position))
         let range = intensityRange
-        return range.lowerBound + (range.upperBound - range.lowerBound) * CGFloat(min(100, max(0, percent))) / 100
+        if self == .aurora {
+            let midpoint = Self.timelyIntensityMidpoint
+            let intensity = Self.timelyMidpointIntensity
+            if position <= midpoint {
+                return range.lowerBound + (intensity - range.lowerBound) * (position / midpoint)
+            }
+            return intensity + (range.upperBound - intensity) * ((position - midpoint) / (1 - midpoint))
+        }
+        return range.lowerBound + (range.upperBound - range.lowerBound) * position
+    }
+    var intensitySliderStops: [CGFloat] {
+        let range = intensityRange
+        if self == .aurora {
+            return [0, Self.timelyIntensityMidpoint, 1]
+        }
+        if range.lowerBound < 0.5 && range.upperBound > 0.5 {
+            return [0, (0.5 - range.lowerBound) / (range.upperBound - range.lowerBound), 1]
+        }
+        return [0, 1]
     }
 }
 
@@ -180,7 +209,14 @@ struct ThemePalette {
         case .neon: return ThemeColor.rgb(0x0A1220, alpha: 184/255)
         }
     }
-    var dialogBackground: UIColor { surface.withAlphaComponent(1) }
+    var dialogBackground: UIColor {
+        if theme == .aurora { return ThemeColor.tone(0x152740, accent: selected) }
+        return surface.withAlphaComponent(1)
+    }
+    var dialogGradientStart: UIColor? {
+        guard theme == .aurora else { return nil }
+        return ThemeColor.tone(0x233C5D, accent: selected)
+    }
     var divider: UIColor {
         switch theme {
         case .light: return ThemeColor.rgb(0xCCCCCC)
@@ -194,6 +230,6 @@ struct ThemePalette {
     init(settings: AppSettings) {
         theme = settings.theme ?? .light
         selected = ThemeColor.hex(settings.accentColorHex ?? "0D47A1")
-        intensity = settings.theme == nil ? theme.defaultIntensity : settings.themeIntensity
+        intensity = settings.theme == nil ? theme.defaultIntensity : theme.clampedIntensity(settings.themeIntensity)
     }
 }

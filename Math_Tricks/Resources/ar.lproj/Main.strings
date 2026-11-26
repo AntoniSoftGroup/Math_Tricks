@@ -13,12 +13,20 @@
 "activity_main_b_one_player" = "لاعب واحد";
 "activity_main_b_support" = "راسلنا";
 "activity_main_b_two_players" = "اثنين من اللاعبين";
+"activity_main_tv_days_streak" = "%@ يوما في صف واحد";
+"ad_privacy_error" = "تعذر فتح خيارات الخصوصية. يرجى المحاولة لاحقًا.";
+"ad_privacy_options" = "خيارات الخصوصية";
 "age_screen" = "أدخل عمرك";
 "age_window" = "نافذة العمر";
+"alert_dialog_player_score" = "أنت سجلت";
+"alert_dialog_player_score_total" = "النتيجة الكلية:";
+"alert_dialog_player_tv_lose" = "لقد خسرت!";
+"alert_dialog_player_tv_win" = "لقد فزت!";
 "alert_dialog_timer_end_tv_score_max" = "أعلى درجة: ";
 "alert_dialog_timer_end_tv_time_max" = "أفضل نتيجة: ";
 "all_time_solved" = "تم حله طوال الوقت: %@";
 "backspace" = "حذف رقم";
+"buy_pro_to_remove_ads" = "هل تريد إزالة الإعلانات؟ احصل على مهارات الرياضيات النسخة الاحترافية!";
 "change_system_color" = "تغيير اللون في قائمة الحيل حسب الفئة";
 "day_streak_text" = "%@ - أيام متتالية";
 "day_streak_today" = "%@ اليوم";
@@ -33,6 +41,8 @@
 "font_size_system" = "النظام: %1$lld%%";
 "font_size_tricks_preview" = "الحيل";
 "graph" = "رسم بياني";
+"graph_daily_target" = "الهدف اليومي: %1$lld";
+"graph_no_data" = "لا توجد بيانات بعد. العب لرؤية نتائجك.";
 "leaderboard" = "لوحة المتصدرين";
 "levels_stat_average" = "متوسط الوقت: %1$@";
 "levels_stat_errors" = "الأخطاء: %1$@";
@@ -47,6 +57,7 @@
 "option_language" = "اللغة";
 "option_theme" = "المظهر";
 "play_day_streak" = "العب السلسلة اليومية\n(من الإشعار)";
+"player_alert_dialog_tv_steps_name" = "مسائل رياضيات\n(خطوات لتفوز )!";
 "privacy_policy" = "سياسة الخصوصية";
 "reset_score" = "إعادة ضبط النتيجة";
 "settings" = "الإعدادات";
@@ -55,17 +66,3 @@
 "streak_shield_rules" = "كل 7 أهداف يومية مكتملة تمنحك تأمينًا واحدًا. كل يوم فائت يستهلك تأمينًا واحدًا. أكمل الهدف في يوم العودة لاستعادة السلسلة إذا كانت التأمينات تكفي لجميع الأيام الفائتة. الأيام الفائتة لا تضاف إلى السلسلة. إذا لم تكفِ التأمينات تبدأ سلسلة جديدة.";
 "streak_shield_title" = "حماية السلسلة";
 "unavailable" = "هذا القسم غير متاح بعد.";
-"activity_main_tv_days_streak" = "%@ يوما في صف واحد";
-"graph_no_data" = "لا توجد بيانات بعد. العب لرؤية نتائجك.";
-"graph_daily_target" = "الهدف اليومي: %1$lld";
-"player_alert_dialog_tv_steps_name" = "مسائل رياضيات\n(خطوات لتفوز )!";
-"alert_dialog_player_tv_win" = "لقد فزت!";
-"alert_dialog_player_tv_lose" = "لقد خسرت!";
-"alert_dialog_player_score" = "أنت سجلت";
-"alert_dialog_player_score_total" = "النتيجة الكلية:";
-
-"buy_pro_to_remove_ads" = "هل تريد إزالة الإعلانات؟ احصل على مهارات الرياضيات النسخة الاحترافية!";
-
-"ad_privacy_options" = "خيارات الخصوصية";
-
-"ad_privacy_error" = "تعذر فتح خيارات الخصوصية. يرجى المحاولة لاحقًا.";

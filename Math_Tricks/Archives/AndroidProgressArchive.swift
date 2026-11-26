@@ -29,6 +29,7 @@ nonisolated struct AndroidProgressArchive:Codable,Sendable {
     let version:Int
     let createdAt:Int64
     let tables:[Table]
+    var customTraining:String? = nil
     static let schemas:[(String,[String])]=[
         ("Levels",["_idTricks","name","rating","score","satus"]),
         ("byHeartLevels",["_idByHeart","name","rating","score","satus"]),
@@ -47,7 +48,8 @@ nonisolated struct AndroidProgressArchive:Codable,Sendable {
     }
     func rows(_ table:String)->[[String:Value]]{tables.first{$0.name==table}?.dictionaries() ?? []}
     func validate()throws {
-        guard format=="math-tricks-progress",version==5,createdAt>=0,createdAt<=253_402_300_799_000,tables.count==Self.schemas.count else {throw ProgressError.invalidArchive}
+        guard format=="math-tricks-progress",[5,6].contains(version),createdAt>=0,createdAt<=253_402_300_799_000,tables.count==Self.schemas.count else {throw ProgressError.invalidArchive}
+        if let customTraining { _ = try TrainingCloudContent.decode(Data(customTraining.utf8)) }
         for (table,schema) in zip(tables,Self.schemas) {
             guard table.name==schema.0,Set(table.columns)==Set(schema.1),table.columns.count==schema.1.count,table.rows.count<=1_000_000 else {throw ProgressError.invalidArchive}
             for row in table.rows {
@@ -148,7 +150,7 @@ nonisolated struct AndroidProgressArchive:Codable,Sendable {
             let mode:[Int64:GameMode]=[1:.single,2:.minute,3:.speed,4:.noTime,5:.daily]
             graphs.append(HistoricalGraphPoint(sourceID:"android/"+id,mode:mode[modeID],originalModeID:modeID,dateText:date,originalScore:nil,value:value,unit:modeID==3 ? .seconds:.points,seriesStartDay:row["series_start"]?.integer.flatMap(Int.init(exactly:)),seriesCount:row["series_count"]?.integer,dailyTarget:row["daily_target"]?.integer.flatMap(Int.init(exactly:))))
         }
-        let archive=ProgressArchive(state:state,tricks:tricks,levels:levels,sessions:[],multiplayer:[],historicalGraphs:graphs,androidBackup:self,exportedAt:Date(timeIntervalSince1970:Double(createdAt)/1000))
+        let archive=ProgressArchive(state:state,tricks:tricks,levels:levels,sessions:[],multiplayer:[],historicalGraphs:graphs,androidBackup:self,exportedAt:Date(timeIntervalSince1970:Double(createdAt)/1000),customTraining:try customTraining.map { try TrainingCloudContent.decode(Data($0.utf8)) })
         try archive.validate();return archive
     }
     func preferences()throws->[String:Int64] {

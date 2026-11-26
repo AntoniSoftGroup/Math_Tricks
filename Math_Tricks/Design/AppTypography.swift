@@ -95,6 +95,24 @@ enum AppTypography {
 }
 
 final class AppLabel: UILabel {
+    var isMathText = false {
+        didSet {
+            guard isMathText != oldValue else { return }
+            if let value = super.attributedText { attributedText = value }
+            else { text = super.text }
+        }
+    }
+    override var text: String? {
+        get { super.text }
+        set {
+            if isMathText { super.attributedText = newValue.map { AppBidi.leftToRight(NSAttributedString(string: $0)) } }
+            else { super.text = newValue.map(AppBidi.mixed) }
+        }
+    }
+    override var attributedText: NSAttributedString? {
+        get { super.attributedText }
+        set { super.attributedText = newValue.map { isMathText ? AppBidi.leftToRight($0) : AppBidi.mixed($0) } }
+    }
     var role: AppTextRole { didSet { if role != oldValue { apply(settings: settings) } } }
     private var settings = AppSettings()
     private let weight: CGFloat
@@ -104,6 +122,7 @@ final class AppLabel: UILabel {
         self.weight = weight
         super.init(frame: .zero)
         numberOfLines = 0
+        textAlignment = .natural
         // Scaling is owned by AppTypography, including manual size mode.
         adjustsFontForContentSizeCategory = false
         textColor = .black

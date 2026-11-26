@@ -19,28 +19,13 @@ final class SettingsViewController: ThemedViewController {
     private weak var settingsContent: UIStackView?
     private var adPrivacyObservation: AnyCancellable?
     private var cloudObservation: AnyCancellable?
-    private var cloudButton: AppButton!
+    private var cloudButton: AppButton?
 
     override func buildContent() {
         view.accessibilityIdentifier = "screen.settings"
         heading.text = title; heading.accessibilityTraits = .header; heading.numberOfLines = 2
         header.replaceTitle(with: heading)
-        cloudButton = button(CloudText.text("signInShort"),icon:.cloudUser,kind:.compact) { [weak self] in
-            guard let self, !busy else { return }
-            if CloudSync.shared.user != nil { self.router?.show(.cloud) }
-            else { CloudSignInViewController.show(from:self) }
-        }
-        cloudButton.accessibilityIdentifier = "settings.signIn"
-        cloudButton.label.numberOfLines = 1; cloudButton.label.lineBreakMode = .byTruncatingTail
-        cloudButton.setContentInsets(UIEdgeInsets(top:8,left:12,bottom:8,right:12),minimumHeight:48)
-        cloudButton.setContentHuggingPriority(.required,for:.horizontal)
-        header.setAccessoryView(cloudButton)
-        NSLayoutConstraint.activate([
-            cloudButton.widthAnchor.constraint(greaterThanOrEqualToConstant:88),
-            cloudButton.widthAnchor.constraint(lessThanOrEqualTo:header.widthAnchor,multiplier:0.45)
-        ])
-        cloudObservation = NotificationCenter.default.publisher(for:CloudSync.changed)
-            .receive(on:RunLoop.main).sink { [weak self] _ in self?.updateCloudButton() }
+        if AppStoreRegion.allowsServices { buildCloudButton() }
         let column = UIStackView(); column.axis = .vertical; column.translatesAutoresizingMaskIntoConstraints = false
         body.addSubview(column)
         let scroll = AppScrollView(); scroll.alwaysBounceVertical = false; scroll.translatesAutoresizingMaskIntoConstraints = false
@@ -71,7 +56,7 @@ final class SettingsViewController: ThemedViewController {
         content.addArrangedSubview(actionRow(CatalogText.ui("exit_settings_title"), icon: .exitConfirmation) { [weak self] in
             guard let self else { return }; ExitConfirmation.showSettings(from: self, data: data)
         })
-        content.addArrangedSubview(actionRow(CloudText.text("title"), icon: .savedProgress) { [weak self] in self?.router?.show(.cloud) })
+        content.addArrangedSubview(actionRow(AppRoute.cloud.title, icon: .savedProgress) { [weak self] in self?.router?.show(.cloud) })
         content.addArrangedSubview(actionRow(CatalogText.ui("reset_progress"), icon: .resetProgress) { [weak self] in self?.offerReset() })
         let adPrivacy = actionRow(MainText.text("ad_privacy_options"), icon: .settings) { [weak self] in
             guard let self else { return }
@@ -103,7 +88,28 @@ final class SettingsViewController: ThemedViewController {
         row.isUserInteractionEnabled = !AppAdvertising.shared.isGatheringConsent && !busy
     }
 
+    private func buildCloudButton() {
+        let cloudButton = button(CloudText.text("signInShort"),icon:.cloudUser,kind:.compact) { [weak self] in
+            guard let self, !busy else { return }
+            if CloudSync.shared.user != nil { self.router?.show(.cloud) }
+            else { CloudSignInViewController.show(from:self) }
+        }
+        self.cloudButton = cloudButton
+        cloudButton.accessibilityIdentifier = "settings.signIn"
+        cloudButton.label.numberOfLines = 1; cloudButton.label.lineBreakMode = .byTruncatingTail
+        cloudButton.setContentInsets(UIEdgeInsets(top:8,left:12,bottom:8,right:12),minimumHeight:48)
+        cloudButton.setContentHuggingPriority(.required,for:.horizontal)
+        header.setAccessoryView(cloudButton)
+        NSLayoutConstraint.activate([
+            cloudButton.widthAnchor.constraint(greaterThanOrEqualToConstant:88),
+            cloudButton.widthAnchor.constraint(lessThanOrEqualTo:header.widthAnchor,multiplier:0.45)
+        ])
+        cloudObservation = NotificationCenter.default.publisher(for:CloudSync.changed)
+            .receive(on:RunLoop.main).sink { [weak self] _ in self?.updateCloudButton() }
+    }
+
     private func updateCloudButton() {
+        guard let cloudButton else { return }
         let cloud = CloudSync.shared
         cloudButton.label.text = cloud.user == nil ? CloudText.text("signInShort") : cloud.accountName
         cloudButton.accessibilityLabel = cloud.user == nil ? CloudText.text("signedOut") : CloudText.text("account") + ": " + cloud.accountName
@@ -173,12 +179,12 @@ final class SettingsViewController: ThemedViewController {
         let coins = UIStackView(arrangedSubviews: [balanceIcon, balance]); coins.axis = .horizontal; coins.alignment = .center; coins.spacing = 4
         let right = UIStackView(); right.axis = .vertical; right.alignment = .trailing; right.spacing = 0
         privacy = button(MainText.text("privacy_policy"), kind: .plain) { [weak self] in self?.links.privacy() }
-        privacy.label.role = .menuCaption; privacy.label.textAlignment = .right
+        privacy.label.role = .menuCaption; privacy.label.textAlignment = AppBidi.trailingAlignment(in: view)
         privacy.setContentInsets(UIEdgeInsets(top: 0, left: 1, bottom: 0, right: 1), minimumHeight: 0)
         let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? ""
-        versionLabel.text = "v\(version)"; versionLabel.textAlignment = .right
+        versionLabel.text = "v\(version)"; versionLabel.textAlignment = AppBidi.trailingAlignment(in: view)
         dateLabel.text = AppConstants.releaseDate
-        dateLabel.textAlignment = .right
+        dateLabel.textAlignment = AppBidi.trailingAlignment(in: view)
         let versionRow = UIStackView(arrangedSubviews: [versionLabel, dateLabel])
         versionRow.axis = .horizontal; versionRow.alignment = .center; versionRow.spacing = 5
         right.addArrangedSubview(privacy); right.addArrangedSubview(versionRow)
